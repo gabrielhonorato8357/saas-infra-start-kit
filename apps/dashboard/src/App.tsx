@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import "./App.css";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import Login from "./pages/Login";
 import OperatorLayout from "./pages/OperatorLayout";

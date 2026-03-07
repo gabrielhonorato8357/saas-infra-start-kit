@@ -1,4 +1,4 @@
-"""Config plan routes — CRUD for plan YAML config (operator only)."""
+"""Config plan routes — CRUD for plan YAML config."""
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict
@@ -16,16 +16,6 @@ from models.plan import Plan
 from services.tenant_service import sync_plans_to_tenants
 
 router = APIRouter(prefix="/config/plans", tags=["config-plans"])
-
-
-def _require_operator(context: dict) -> None:
-    """Raise 403 if not operator."""
-    if not context.get("is_operator"):
-        raise APIError(
-            status_code=403,
-            code="forbidden",
-            message="Operator API key required for config management",
-        )
 
 
 class PlanConfigUpdate(BaseModel):
@@ -47,8 +37,7 @@ async def list_config_plans(
     _: str = Depends(get_api_key),
     context: dict = Depends(get_tenant_context),
 ):
-    """List plan configs from YAML files. Operator only."""
-    _require_operator(context)
+    """List plan configs from YAML files. Any authenticated key."""
     plans = list_plan_ids()
     return [{"id": p["id"], "name": p["name"]} for p in plans]
 
@@ -59,8 +48,7 @@ async def get_config_plan(
     _: str = Depends(get_api_key),
     context: dict = Depends(get_tenant_context),
 ):
-    """Get plan config by id. Operator only."""
-    _require_operator(context)
+    """Get plan config by id. Any authenticated key."""
     plan = get_plan_config(plan_id)
     if not plan:
         raise APIError(status_code=404, code="not_found", message="Plan config not found")
@@ -74,8 +62,7 @@ async def update_config_plan(
     _: str = Depends(get_api_key),
     context: dict = Depends(get_tenant_context),
 ):
-    """Create or update plan config. Persists to YAML and syncs to tenants. Operator only."""
-    _require_operator(context)
+    """Create or update plan config. Persists to YAML and syncs to tenants."""
     data = body.model_dump(exclude_none=True)
     try:
         saved = save_plan_config(plan_id, data)
@@ -94,8 +81,7 @@ async def remove_config_plan(
     _: str = Depends(get_api_key),
     context: dict = Depends(get_tenant_context),
 ):
-    """Delete plan config. Fails if any customer uses a plan with this name. Operator only."""
-    _require_operator(context)
+    """Delete plan config. Fails if any customer uses a plan with this name."""
     plan = get_plan_config(plan_id)
     if not plan:
         raise APIError(status_code=404, code="not_found", message="Plan config not found")

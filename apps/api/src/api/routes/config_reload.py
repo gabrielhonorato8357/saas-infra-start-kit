@@ -1,4 +1,4 @@
-"""Config reload — POST /v1/config/reload to re-sync YAML to DB (operator only)."""
+"""Config reload — POST /v1/config/reload to re-sync YAML to DB."""
 
 from fastapi import APIRouter, Depends
 
@@ -11,23 +11,12 @@ from services.tenant_service import sync_meters_to_tenants, sync_plans_to_tenant
 router = APIRouter(prefix="/config", tags=["config"])
 
 
-def _require_operator(context: dict) -> None:
-    """Raise 403 if not operator."""
-    if not context.get("is_operator"):
-        raise APIError(
-            status_code=403,
-            code="forbidden",
-            message="Operator API key required for config reload",
-        )
-
-
 @router.post("/reload")
 async def reload_config(
     _: str = Depends(get_api_key),
     context: dict = Depends(get_tenant_context),
 ):
-    """Reload plans and meters from YAML config and sync to all tenants. Operator only."""
-    _require_operator(context)
+    """Reload plans and meters from YAML config and sync to all tenants."""
     plans_synced = 0
     meters_synced = 0
     errors = []

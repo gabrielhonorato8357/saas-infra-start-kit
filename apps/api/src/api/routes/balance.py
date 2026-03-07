@@ -15,13 +15,13 @@ from services.pricing_service import calculate_cost_from_usage_balance
 router = APIRouter(prefix="/tenants/{tenant_id}/customers", tags=["balance"])
 
 
-def _require_operator(context: dict) -> None:
-    """Raise 403 if not operator."""
-    if not context.get("is_operator"):
+def _verify_tenant(tenant_id: str, context: dict) -> None:
+    """Raise 403 if tenant scope mismatch (non-operator accessing other tenant)."""
+    if not context.get("is_operator") and context.get("tenant_id") != tenant_id:
         raise APIError(
             status_code=403,
             code="forbidden",
-            message="Operator API key required to add credits",
+            message="Tenant scope mismatch",
         )
 
 
@@ -101,8 +101,8 @@ async def add_credits(
     _: str = Depends(get_api_key),
     context: dict = Depends(get_tenant_context),
 ):
-    """Add prepaid credits to customer wallet. Operator only."""
-    _require_operator(context)
+    """Add prepaid credits to customer wallet. Operator or tenant-scoped."""
+    _verify_tenant(tenant_id, context)
     customer = await Customer.find_one(
         Customer.id == customer_id,
         Customer.tenant_id == tenant_id,

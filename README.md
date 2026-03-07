@@ -49,9 +49,9 @@
 
 ```
   ┌──────────────┐          ┌──────────────┐          ┌──────────────┐
-  │              │  report   │              │  invoice  │              │
-  │   Your App   │────────▶│  TokenToll   │────────▶│   Customer   │
-  │  calls LLM   │  tokens  │   API        │  auto     │   gets bill  │
+  │              │  report  │              │  invoice │              │
+  │   Your App   │────────▶ │  TokenToll   │────────▶ │   Customer   │
+  │  calls LLM   │  tokens  │   API        │  auto    │   gets bill  │
   │              │          │              │          │              │
   └──────────────┘          └──────────────┘          └──────────────┘
 ```
@@ -174,8 +174,8 @@ TokenToll ships with pre-configured cost tables for **12 providers** and **100+ 
                               │  Redis Streams   │
                               └────────┬─────────┘
                                        │
-                     ┌─────────────────┼─────────────────┐
-                     │                 │                  │
+                     ┌────────────────┼────────────────-┐
+                     │                │                 │
               ┌──────▼──────┐  ┌──────▼──────┐   ┌──────▼──────┐
               │  Ingestion  │  │   Invoice   │   │   Webhook   │
               │   Worker    │  │   Worker    │   │   Worker    │
@@ -206,7 +206,7 @@ TokenToll ships with pre-configured cost tables for **12 providers** and **100+ 
 ### Step 1 — Start the stack
 
 ```bash
-git clone https://github.com/your-org/tokentoll.git
+git clone https://github.com/AlameerAshraf/tokentoll.git
 cd tokentoll
 docker compose -f docker/docker-compose.yml up -d
 ```
@@ -221,10 +221,8 @@ curl http://localhost:8000/health | jq
 ### Step 3 — Create a tenant (your SaaS company)
 
 ```bash
-export OPERATOR_KEY="your-operator-api-key"
 
 curl -s -X POST http://localhost:8000/v1/tenants \
-  -H "Authorization: Bearer $OPERATOR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"name": "My SaaS", "slug": "my-saas"}' | jq
 ```
@@ -233,7 +231,6 @@ curl -s -X POST http://localhost:8000/v1/tenants \
 
 ```bash
 curl -s -X POST http://localhost:8000/v1/tenants/{tenant_id}/api-keys \
-  -H "Authorization: Bearer $OPERATOR_KEY" \
   -d '{"name": "production"}' | jq
 
 # ⚠️ Save the "key" field — shown only once!
@@ -277,7 +274,7 @@ curl -s http://localhost:8000/v1/tenants/{tenant_id}/customers/{customer_id}/bal
 
 ## 📦 SDKs
 
-The SDKs are **not published** to package registries. Build and use them locally from the repo.
+The SDKs are **not published** to package registries. Build and use them locally from your macine or PUBLISH THEM IF YOU WANT 👍🏻 🐾.
 
 ### Build & install locally
 

@@ -1,0 +1,127 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27018:27017"  # 27018 on host to avoid conflict with local MongoDB on 27017
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/tokentoll
+      REDIS_URL: redis://redis:6379/0
+      CONFIG_PATH: /app/config
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../config:/app/config
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  workers:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.workers
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/tokentoll
+      REDIS_URL: redis://redis:6379/0
+      CONFIG_PATH: /app/config
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,redis; redis.from_url(os.getenv('REDIS_URL','redis://redis:6379/0')).ping()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  webhook-worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.workers
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/tokentoll
+      REDIS_URL: redis://redis:6379/0
+      CONFIG_PATH: /app/config
+      WEBHOOK_WORKER: "1"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,redis; redis.from_url(os.getenv('REDIS_URL','redis://redis:6379/0')).ping()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.dashboard
+    ports:
+      - "5174:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  invoice-worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.workers
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/tokentoll
+      REDIS_URL: redis://redis:6379/0
+      CONFIG_PATH: /app/config
+      INVOICE_WORKER: "1"
+      INVOICE_INTERVAL_MIN: "60"
+      # STRIPE_SECRET_KEY: set for Stripe sync; omit for manual/self-hosted
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,redis; redis.from_url(os.getenv('REDIS_URL','redis://redis:6379/0')).ping()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  mongodb_data:

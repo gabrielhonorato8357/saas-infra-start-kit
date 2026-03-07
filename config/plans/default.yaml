@@ -1,0 +1,10 @@
+name: default
+pricing_model: per_unit
+meters:
+  token_count:
+    rate: 0.0001
+    unit: tokens
+entitlements:
+  token_count:
+    hard_limit: 1000000
+    soft_limit: 800000

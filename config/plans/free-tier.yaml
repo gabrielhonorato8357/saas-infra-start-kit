@@ -1,0 +1,13 @@
+# Free tier example — first N units free per meter
+name: free_tier
+pricing_model: per_unit
+meters:
+  token_count:
+    rate: 0.0001
+    unit: tokens
+free_tier:
+  token_count: 10000
+entitlements:
+  token_count:
+    hard_limit: 1000000
+    soft_limit: 500000

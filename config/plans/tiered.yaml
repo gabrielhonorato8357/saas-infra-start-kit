@@ -1,0 +1,16 @@
+# Tiered pricing example — different rates per usage bracket
+name: tiered
+pricing_model: tiered
+meters:
+  token_count:
+    tiers:
+      - up_to: 1000000
+        rate: 0.0001
+      - up_to: 10000000
+        rate: 0.00008
+      - up_to: null
+        rate: 0.00005
+entitlements:
+  token_count:
+    hard_limit: 50000000
+    soft_limit: 40000000

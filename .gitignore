@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+*.manifest
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+build/
+*.log
+.npm
+.yarn/
+.pnp.*
+.npmrc.local
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/
+
+# Docs
+docs/
+
+# Specs
+specs/
+.specify/
+
+# Misc
+*.tmp
+*.bak
+*.tmp

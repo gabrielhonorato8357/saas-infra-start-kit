@@ -1,0 +1,26 @@
+{
+  "name": "@tokentoll/sdk-node",
+  "version": "0.1.0",
+  "description": "TokenToll Node.js SDK — emit usage, check balance and entitlements",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "test:integration": "jest --testPathPattern=integration",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["tokentoll", "billing", "usage", "metering"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.0.0",
+    "@types/node": "^20.0.0",
+    "jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

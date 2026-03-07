@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["name", "pricing_model"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "pricing_model": {
+      "enum": ["flat", "per_unit", "tiered", "volume", "prepaid"]
+    },
+    "provider": { "type": ["string", "null"] },
+    "pricing_config": {
+      "type": "object",
+      "description": "Model-specific config. flat: { amount }; per_unit: { meters }; tiered/volume: { meters: { tiers } }; prepaid: { credits_per_unit }",
+      "additionalProperties": true
+    },
+    "meters": {
+      "type": "object",
+      "description": "Per-meter rates for per_unit; keys are meter names, values are { rate, unit? } or numeric rate"
+    },
+    "entitlements": {
+      "type": "object",
+      "description": "Per-meter hard/soft limits. Keys are meter names",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "hard_limit": { "type": ["number", "integer"], "minimum": 0 },
+          "soft_limit": { "type": ["number", "integer"], "minimum": 0 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "free_tier": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "description": "Free allowance before billing. Keys are meter names, values are numeric allowance"
+        }
+      ]
+    }
+  },
+  "additionalProperties": true
+}

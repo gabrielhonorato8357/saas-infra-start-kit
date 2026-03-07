@@ -1,0 +1,37 @@
+# Meta Llama API pricing — USD per 1M tokens
+# Hosted via various providers (Together, Groq, Replicate, etc.)
+# These are typical cloud-hosted rates
+# Source: https://ai.meta.com/llama/
+# Last updated: 2025-03
+
+provider: meta
+currency: USD
+updated_at: "2025-03-01"
+models:
+  llama-4-maverick:
+    input_per_million: 0.15
+    output_per_million: 0.60
+  llama-4-scout:
+    input_per_million: 0.08
+    output_per_million: 0.30
+  llama-3.3-70b:
+    input_per_million: 0.10
+    output_per_million: 0.32
+  llama-3.1-405b:
+    input_per_million: 4.00
+    output_per_million: 4.00
+  llama-3.1-70b:
+    input_per_million: 0.40
+    output_per_million: 0.40
+  llama-3.1-8b:
+    input_per_million: 0.02
+    output_per_million: 0.05
+  llama-3.2-11b-vision:
+    input_per_million: 0.049
+    output_per_million: 0.049
+  llama-3.2-3b:
+    input_per_million: 0.02
+    output_per_million: 0.02
+  llama-3.2-1b:
+    input_per_million: 0.027
+    output_per_million: 0.20

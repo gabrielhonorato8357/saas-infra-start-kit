@@ -1,0 +1,29 @@
+# Perplexity API pricing — USD per 1M tokens
+# Source: https://docs.perplexity.ai/docs/pricing
+# Last updated: 2025-03
+
+provider: perplexity
+currency: USD
+updated_at: "2025-03-01"
+models:
+  sonar:
+    input_per_million: 1.00
+    output_per_million: 1.00
+  sonar-pro:
+    input_per_million: 3.00
+    output_per_million: 15.00
+  sonar-reasoning-pro:
+    input_per_million: 2.00
+    output_per_million: 8.00
+  sonar-deep-research:
+    input_per_million: 2.00
+    output_per_million: 8.00
+  sonar-pro-search:
+    input_per_million: 3.00
+    output_per_million: 15.00
+  llama-4-scout-17b-16e-instruct:
+    input_per_million: 0.08
+    output_per_million: 0.30
+  llama-4-maverick-70b-instruct:
+    input_per_million: 0.15
+    output_per_million: 0.60

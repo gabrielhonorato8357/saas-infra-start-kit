@@ -1,0 +1,10 @@
+# Plan using built-in OpenAI provider pricing — user only defines provider
+# Rates are loaded automatically from config/provider_pricing/openai.yaml
+
+name: openai
+pricing_model: per_unit
+provider: openai
+entitlements:
+  token_count:
+    hard_limit: 10000000
+    soft_limit: 8000000

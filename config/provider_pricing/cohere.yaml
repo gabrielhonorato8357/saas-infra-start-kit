@@ -1,0 +1,32 @@
+# Cohere API pricing — USD per 1M tokens
+# Source: https://cohere.com/pricing
+# Last updated: 2025-03
+
+provider: cohere
+currency: USD
+updated_at: "2025-03-01"
+models:
+  command-r-plus:
+    input_per_million: 2.50
+    output_per_million: 10.00
+  command-r:
+    input_per_million: 0.15
+    output_per_million: 0.60
+  command-r7b:
+    input_per_million: 0.037
+    output_per_million: 0.15
+  command-a:
+    input_per_million: 2.50
+    output_per_million: 10.00
+  command:
+    input_per_million: 0.50
+    output_per_million: 1.50
+  command-light:
+    input_per_million: 0.10
+    output_per_million: 0.40
+  embed-v3:
+    input_per_million: 0.10
+    output_per_million: 0.10
+  embed-english-v3:
+    input_per_million: 0.10
+    output_per_million: 0.10

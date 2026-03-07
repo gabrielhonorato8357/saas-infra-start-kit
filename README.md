@@ -277,15 +277,41 @@ curl -s http://localhost:8000/v1/tenants/{tenant_id}/customers/{customer_id}/bal
 
 ## 📦 SDKs
 
+The SDKs are **not published** to package registries. Build and use them locally from the repo.
+
+### Build & install locally
+
+**Python SDK**
+
+```bash
+# From repo root — editable install (changes apply immediately)
+pip install -e ./packages/sdk-python
+# or with uv:
+uv pip install -e ./packages/sdk-python
+```
+
+**Node.js SDK**
+
+```bash
+# 1. Build the package (from repo root)
+cd packages/sdk-node && npm run build
+
+# 2. In your app, install from the local path
+# If your app is inside tokentoll (e.g. apps/dashboard):
+npm install ../../packages/sdk-node
+
+# If your app is elsewhere, use an absolute or relative path:
+npm install /path/to/tokentoll/packages/sdk-node
+
+# Or add to your package.json dependencies:
+# "@tokentoll/sdk-node": "file:../path/to/tokentoll/packages/sdk-node"
+```
+
 <table>
 <tr>
 <td width="50%" valign="top">
 
 ### 🐍 Python
-
-```bash
-pip install tokentoll
-```
 
 ```python
 from tokentoll import TokenToll
@@ -316,12 +342,8 @@ if result["allowed"]:
 
 ### 💚 Node.js
 
-```bash
-npm install @tokentoll/sdk-node
-```
-
 ```typescript
-import { TokenToll } from '@tokentoll/sdk';
+import { TokenToll } from '@tokentoll/sdk-node';
 
 const client = new TokenToll({
   apiKey: 'tt_your_key',
@@ -627,9 +649,9 @@ python -m src.workers.main ingestion
 python -m src.workers.main invoice
 python -m src.workers.main webhook
 
-# 5. Install SDKs
-cd packages/sdk-python && uv sync
-cd packages/sdk-node && npm install
+# 5. Build SDKs (for local use in your projects — see [SDKs](#-sdks))
+cd packages/sdk-python && uv sync && pip install -e .   # or: uv pip install -e .
+cd packages/sdk-node && npm install && npm run build
 ```
 
 ### Contribution Flow

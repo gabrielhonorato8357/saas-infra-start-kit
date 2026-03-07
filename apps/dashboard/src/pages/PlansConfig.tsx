@@ -67,15 +67,9 @@ export default function PlansConfig() {
         setName(p.name);
         setPricingModel(p.pricing_model);
         setProvider(p.provider ?? "");
-        setMetersJson(
-          JSON.stringify(p.meters ?? {}, null, 2)
-        );
-        setEntitlementsJson(
-          JSON.stringify(p.entitlements ?? {}, null, 2)
-        );
-        setFreeTierJson(
-          p.free_tier ? JSON.stringify(p.free_tier, null, 2) : ""
-        );
+        setMetersJson(JSON.stringify(p.meters ?? {}, null, 2));
+        setEntitlementsJson(JSON.stringify(p.entitlements ?? {}, null, 2));
+        setFreeTierJson(p.free_tier ? JSON.stringify(p.free_tier, null, 2) : "");
       })
       .catch((e) => setError(String(e)));
   }, [apiKey, baseUrl, selectedId]);
@@ -134,130 +128,112 @@ export default function PlansConfig() {
     }
   };
 
-  if (loading) return <p>Loading plans…</p>;
+  if (loading) return <p className="loading">Loading plans...</p>;
 
   return (
-    <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-      <aside style={{ minWidth: 180 }}>
-        <h2>Plan Configs</h2>
-        <p style={{ fontSize: 14, color: "#888" }}>
-          Edit YAML plan definitions. Changes are persisted to config and synced to all tenants.
-        </p>
-        <button
-          onClick={handleCreate}
-          style={{ marginBottom: 12, width: "100%" }}
-        >
-          + New Plan
-        </button>
-        <ul style={{ listStyle: "none", padding: 0 }}>
+    <div>
+      <div className="page-header">
+        <h1>Plans Config</h1>
+        <p className="desc">Edit YAML plan definitions. Changes are persisted to config and synced to all tenants.</p>
+      </div>
+
+      {error && <p className="error-text mb-4">Error: {error}</p>}
+
+      <div className="config-layout">
+        <div className="config-sidebar">
+          <button onClick={handleCreate} style={{ width: "100%", marginBottom: 12 }}>
+            + New Plan
+          </button>
           {plans.map((p) => (
-            <li
+            <div
               key={p.id}
-              style={{
-                padding: 8,
-                cursor: "pointer",
-                background: selectedId === p.id ? "#333" : "transparent",
-                borderRadius: 4,
-                marginBottom: 4,
-              }}
+              className={`plan-list-item ${selectedId === p.id ? "selected" : ""}`}
               onClick={() => setSelectedId(p.id)}
             >
               <strong>{p.name}</strong>
-              <br />
-              <code style={{ fontSize: 12 }}>{p.id}.yaml</code>
-            </li>
+              <div className="plan-file">{p.id}.yaml</div>
+            </div>
           ))}
-        </ul>
-      </aside>
+        </div>
 
-      <main style={{ flex: 1, minWidth: 360 }}>
-        {error && (
-          <p style={{ color: "#f66", marginBottom: 16 }}>Error: {error}</p>
-        )}
-        {selectedId ? (
-          <div>
-            <h1>Edit {selectedId}</h1>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
-              <label>
-                <span style={{ display: "block", marginBottom: 4 }}>Name</span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  style={{ width: "100%", padding: 8 }}
-                  placeholder="Plan display name"
-                />
-              </label>
-              <label>
-                <span style={{ display: "block", marginBottom: 4 }}>Pricing model</span>
-                <select
-                  value={pricingModel}
-                  onChange={(e) => setPricingModel(e.target.value)}
-                  style={{ width: "100%", padding: 8 }}
-                >
-                  {PRICING_MODELS.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span style={{ display: "block", marginBottom: 4 }}>Provider (optional)</span>
-                <input
-                  value={provider}
-                  onChange={(e) => setProvider(e.target.value)}
-                  style={{ width: "100%", padding: 8 }}
-                  placeholder="e.g. openai"
-                />
-              </label>
-              <label>
-                <span style={{ display: "block", marginBottom: 4 }}>Meters (JSON)</span>
-                <textarea
-                  value={metersJson}
-                  onChange={(e) => setMetersJson(e.target.value)}
-                  rows={8}
-                  style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }}
-                  placeholder='{"token_count": {"rate": 0.0001, "unit": "tokens"}}'
-                />
-              </label>
-              <label>
-                <span style={{ display: "block", marginBottom: 4 }}>Entitlements (JSON)</span>
-                <textarea
-                  value={entitlementsJson}
-                  onChange={(e) => setEntitlementsJson(e.target.value)}
-                  rows={6}
-                  style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }}
-                  placeholder='{"token_count": {"hard_limit": 1000000, "soft_limit": 800000}}'
-                />
-              </label>
-              <label>
-                <span style={{ display: "block", marginBottom: 4 }}>Free tier (JSON, optional)</span>
-                <textarea
-                  value={freeTierJson}
-                  onChange={(e) => setFreeTierJson(e.target.value)}
-                  rows={4}
-                  style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }}
-                  placeholder='{"token_count": 10000}'
-                />
-              </label>
-              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                <button onClick={handleSave} disabled={saving}>
-                  {saving ? "Saving…" : "Save"}
-                </button>
-                <button
-                  onClick={handleDelete}
-                  disabled={saving}
-                  style={{ background: "#622", color: "#fcc" }}
-                >
-                  Delete
-                </button>
+        <div className="config-main">
+          {selectedId ? (
+            <div className="card fade-in">
+              <h2>Edit {selectedId}</h2>
+              <div className="flex flex-col gap-3" style={{ marginTop: 16 }}>
+                <div>
+                  <label>Name</label>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Plan display name"
+                  />
+                </div>
+                <div>
+                  <label>Pricing model</label>
+                  <select
+                    value={pricingModel}
+                    onChange={(e) => setPricingModel(e.target.value)}
+                  >
+                    {PRICING_MODELS.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label>Provider (optional)</label>
+                  <input
+                    value={provider}
+                    onChange={(e) => setProvider(e.target.value)}
+                    placeholder="e.g. openai"
+                  />
+                </div>
+                <div>
+                  <label>Meters (JSON)</label>
+                  <textarea
+                    value={metersJson}
+                    onChange={(e) => setMetersJson(e.target.value)}
+                    rows={8}
+                    placeholder='{"token_count": {"rate": 0.0001, "unit": "tokens"}}'
+                  />
+                </div>
+                <div>
+                  <label>Entitlements (JSON)</label>
+                  <textarea
+                    value={entitlementsJson}
+                    onChange={(e) => setEntitlementsJson(e.target.value)}
+                    rows={6}
+                    placeholder='{"token_count": {"hard_limit": 1000000, "soft_limit": 800000}}'
+                  />
+                </div>
+                <div>
+                  <label>Free tier (JSON, optional)</label>
+                  <textarea
+                    value={freeTierJson}
+                    onChange={(e) => setFreeTierJson(e.target.value)}
+                    rows={4}
+                    placeholder='{"token_count": 10000}'
+                  />
+                </div>
+                <div className="flex gap-2 mt-2">
+                  <button onClick={handleSave} disabled={saving}>
+                    {saving ? "Saving..." : "Save"}
+                  </button>
+                  <button
+                    className="btn-danger"
+                    onClick={handleDelete}
+                    disabled={saving}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ) : (
-          <p>Select a plan or create a new one.</p>
-        )}
-      </main>
+          ) : (
+            <div className="empty-state">Select a plan or create a new one.</div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

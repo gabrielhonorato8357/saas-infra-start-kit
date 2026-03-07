@@ -1,42 +1,181 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
+/* ── Dashboard Layout ───────────────────────────────────────────────── */
+
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.sidebar {
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.sidebar-brand .logo { font-size: 24px; }
+.sidebar-brand h2 { font-size: 16px; font-weight: 600; margin: 0; }
+
+.sidebar-section {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text2);
+  padding: 16px 12px 6px;
+}
+
+.sidebar a, .sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  color: var(--text2);
+  font-size: 14px;
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.sidebar a:hover, .sidebar .nav-link:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+.sidebar a.active, .sidebar .nav-link.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+
+.sidebar .nav-icon {
+  font-size: 16px;
+  width: 22px;
   text-align: center;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* ── Main content ───────────────────────────────────────────────────── */
+.main-content {
+  flex: 1;
+  padding: 32px;
+  max-width: 1100px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+/* ── Login page ─────────────────────────────────────────────────────── */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--bg);
 }
 
-.card {
-  padding: 2em;
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  width: 100%;
+  max-width: 420px;
+  animation: fadeIn 0.3s ease;
 }
 
-.read-the-docs {
-  color: #888;
+.login-card .brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.login-card .brand .logo { font-size: 40px; }
+.login-card .brand h1 { font-size: 24px; margin-top: 8px; }
+.login-card .brand p { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+.login-card .form-group {
+  margin-bottom: 16px;
+}
+
+/* ── Page header ────────────────────────────────────────────────────── */
+.page-header {
+  margin-bottom: 24px;
+}
+.page-header h1 { margin-bottom: 4px; }
+.page-header .desc { margin-bottom: 0; }
+
+/* ── Grid layouts ───────────────────────────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+/* ── Config panel ───────────────────────────────────────────────────── */
+.config-layout {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.config-sidebar {
+  min-width: 200px;
+  max-width: 240px;
+}
+
+.config-main {
+  flex: 1;
+  min-width: 360px;
+}
+
+.plan-list-item {
+  padding: 10px 12px;
+  cursor: pointer;
+  border-radius: var(--radius);
+  margin-bottom: 4px;
+  transition: all 0.15s;
+}
+.plan-list-item:hover {
+  background: var(--surface2);
+}
+.plan-list-item.selected {
+  background: var(--accent);
+  color: #fff;
+}
+.plan-list-item .plan-file {
+  font-size: 12px;
+  font-family: var(--mono);
+  opacity: 0.7;
+}
+
+/* ── Tenant selector ────────────────────────────────────────────────── */
+.tenant-selector {
+  margin-bottom: 20px;
+}
+.tenant-selector select {
+  max-width: 360px;
+}
+
+/* ── Animation ──────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fade-in {
+  animation: fadeIn 0.2s ease;
 }

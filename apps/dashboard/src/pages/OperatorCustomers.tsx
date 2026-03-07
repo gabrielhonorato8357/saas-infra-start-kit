@@ -66,67 +66,64 @@ export default function OperatorCustomers() {
 
   return (
     <div>
-      <h1>Customers</h1>
-      <div style={{ marginBottom: 16 }}>
-        <label>
-          Tenant:{" "}
-          <select
-            value={tenantId}
-            onChange={(e) => setSearchParams({ tenant: e.target.value })}
-            style={{ padding: 8, minWidth: 200 }}
-          >
-            <option value="">Select tenant</option>
-            {tenants.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.slug})
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="page-header">
+        <h1>Customers</h1>
+        <p className="desc">View and manage customers per tenant.</p>
+      </div>
+      <div className="tenant-selector">
+        <label>Tenant</label>
+        <select
+          value={tenantId}
+          onChange={(e) => setSearchParams({ tenant: e.target.value })}
+        >
+          <option value="">Select tenant</option>
+          {tenants.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name} ({t.slug})
+            </option>
+          ))}
+        </select>
       </div>
       {loading ? (
-        <p>Loading…</p>
+        <p className="loading">Loading...</p>
       ) : error ? (
-        <p style={{ color: "red" }}>Error: {error}</p>
+        <p className="error-text">Error: {error}</p>
       ) : !tenantId ? (
-        <p>Select a tenant to view customers.</p>
+        <div className="empty-state">Select a tenant to view customers.</div>
       ) : customers.length === 0 ? (
-        <p>No customers for this tenant.</p>
+        <div className="empty-state">No customers for this tenant.</div>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0 }}>
+        <div>
           {customers.map((c) => (
-            <li
-              key={c.id}
-              style={{
-                padding: 12,
-                border: "1px solid #eee",
-                marginBottom: 8,
-                borderRadius: 4,
-              }}
-            >
-              <strong>{c.name ?? c.external_id}</strong> — ext: {c.external_id} —
-              plan: <code>{c.plan_id}</code>
-              <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <div key={c.id} className="list-item">
+              <div className="flex items-center gap-2">
+                <strong>{c.name ?? c.external_id}</strong>
+                <span className="badge badge-blue">ext: {c.external_id}</span>
+              </div>
+              <div style={{ marginTop: 4 }}>
+                plan: <code>{c.plan_id}</code>
+              </div>
+              <div className="flex items-center gap-2 mt-2" style={{ flexWrap: "wrap" }}>
                 <Link
                   to={`/customer/usage?tenant=${tenantId}&customer=${c.id}`}
-                  style={{ fontSize: 14 }}
+                  className="btn btn-secondary btn-sm"
                 >
                   Usage
                 </Link>
                 <Link
                   to={`/customer/invoices?tenant=${tenantId}&customer=${c.id}`}
-                  style={{ fontSize: 14 }}
+                  className="btn btn-secondary btn-sm"
                 >
                   Invoices
                 </Link>
                 <Link
                   to={`/customer/credits?tenant=${tenantId}&customer=${c.id}`}
-                  style={{ fontSize: 14 }}
+                  className="btn btn-secondary btn-sm"
                 >
                   Credits
                 </Link>
                 {addCreditsCustomer === c.id ? (
-                  <span style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                  <span className="flex items-center gap-2">
                     <input
                       type="number"
                       step="0.01"
@@ -134,41 +131,41 @@ export default function OperatorCustomers() {
                       placeholder="Amount"
                       value={addAmount}
                       onChange={(e) => setAddAmount(e.target.value)}
-                      style={{ width: 80, padding: 4 }}
+                      style={{ width: 100 }}
                     />
                     <button
+                      className="btn-sm"
                       onClick={() => handleAddCredits(c.id)}
                       disabled={adding}
-                      style={{ fontSize: 12, padding: "4px 8px" }}
                     >
-                      {adding ? "…" : "Add"}
+                      {adding ? "..." : "Add"}
                     </button>
                     <button
+                      className="btn-secondary btn-sm"
                       onClick={() => {
                         setAddCreditsCustomer(null);
                         setAddAmount("");
                         setAddError(null);
                       }}
-                      style={{ fontSize: 12, padding: "4px 8px" }}
                     >
                       Cancel
                     </button>
                   </span>
                 ) : (
                   <button
+                    className="btn-sm"
                     onClick={() => setAddCreditsCustomer(c.id)}
-                    style={{ fontSize: 12, padding: "4px 8px" }}
                   >
                     Add credits
                   </button>
                 )}
               </div>
               {addCreditsCustomer === c.id && addError && (
-                <p style={{ color: "red", fontSize: 12, marginTop: 4 }}>{addError}</p>
+                <p className="error-text" style={{ fontSize: 12, marginTop: 4 }}>{addError}</p>
               )}
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

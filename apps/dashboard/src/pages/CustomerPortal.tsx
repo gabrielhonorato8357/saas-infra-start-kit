@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, Link } from "react-router-dom";
+import { Outlet, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function CustomerPortal() {
@@ -8,48 +8,49 @@ export default function CustomerPortal() {
   const [customerId, setCustomerId] = useState("");
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <aside
-        style={{
-          width: 200,
-          borderRight: "1px solid #ddd",
-          padding: 16,
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Customer Portal</h2>
-        <div style={{ marginBottom: 8 }}>
-          <input
-            placeholder="Tenant ID"
-            value={tenantId}
-            onChange={(e) => setTenantId(e.target.value)}
-            style={{ width: "100%", padding: 6, marginBottom: 4 }}
-          />
-          <input
-            placeholder="Customer ID"
-            value={customerId}
-            onChange={(e) => setCustomerId(e.target.value)}
-            style={{ width: "100%", padding: 6 }}
-          />
+    <div className="dashboard-layout">
+      <aside className="sidebar">
+        <div className="sidebar-brand">
+          <span className="logo">&#128062;</span>
+          <h2>TokenToll</h2>
         </div>
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <Link to={`/customer/usage?tenant=${tenantId}&customer=${customerId}`}>
-            Usage
-          </Link>
-          <Link to={`/customer/invoices?tenant=${tenantId}&customer=${customerId}`}>
-            Invoices
-          </Link>
-          <Link to={`/customer/credits?tenant=${tenantId}&customer=${customerId}`}>
-            Credits
-          </Link>
+        <div className="sidebar-section">Customer Portal</div>
+        <div style={{ padding: "0 12px", marginBottom: 12 }}>
+          <div style={{ marginBottom: 8 }}>
+            <label>Tenant ID</label>
+            <input
+              placeholder="Enter tenant ID"
+              value={tenantId}
+              onChange={(e) => setTenantId(e.target.value)}
+            />
+          </div>
+          <div>
+            <label>Customer ID</label>
+            <input
+              placeholder="Enter customer ID"
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+            />
+          </div>
+        </div>
+        <nav>
+          <NavLink to={`/customer/usage?tenant=${tenantId}&customer=${customerId}`}>
+            <span className="nav-icon">&#128200;</span> Usage
+          </NavLink>
+          <NavLink to={`/customer/invoices?tenant=${tenantId}&customer=${customerId}`}>
+            <span className="nav-icon">&#128196;</span> Invoices
+          </NavLink>
+          <NavLink to={`/customer/credits?tenant=${tenantId}&customer=${customerId}`}>
+            <span className="nav-icon">&#128176;</span> Credits
+          </NavLink>
         </nav>
-        <button onClick={clearAuth} style={{ marginTop: "auto", padding: 8 }}>
-          Sign Out
-        </button>
+        <div className="sidebar-footer">
+          <button className="btn-secondary" onClick={clearAuth} style={{ width: "100%" }}>
+            Sign Out
+          </button>
+        </div>
       </aside>
-      <main style={{ flex: 1, padding: 24 }}>
+      <main className="main-content fade-in">
         <Outlet />
       </main>
     </div>

@@ -34,35 +34,46 @@ export default function CustomerInvoices() {
   }, [apiKey, baseUrl, tenantId, customerId]);
 
   if (!tenantId || !customerId) {
-    return <p>Enter tenant and customer ID in the sidebar.</p>;
+    return <div className="empty-state">Enter tenant and customer ID in the sidebar.</div>;
   }
-  if (loading) return <p>Loading…</p>;
-  if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+  if (loading) return <p className="loading">Loading...</p>;
+  if (error) return <p className="error-text">Error: {error}</p>;
+
+  const statusBadge: Record<string, string> = {
+    draft: "badge-yellow",
+    open: "badge-blue",
+    paid: "badge-green",
+    void: "badge-red",
+    uncollectible: "badge-red",
+  };
 
   return (
     <div>
-      <h1>Invoices</h1>
+      <div className="page-header">
+        <h1>Invoices</h1>
+        <p className="desc">View billing invoices for this customer.</p>
+      </div>
       {invoices.length === 0 ? (
-        <p>No invoices.</p>
+        <div className="empty-state">No invoices.</div>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0 }}>
+        <div>
           {invoices.map((inv) => (
-            <li
-              key={inv.id}
-              style={{
-                padding: 16,
-                border: "1px solid #eee",
-                marginBottom: 8,
-                borderRadius: 4,
-              }}
-            >
-              <strong>{inv.status}</strong> — {inv.period_start} to {inv.period_end}{" "}
-              — ${inv.subtotal.toFixed(2)}
-              <br />
-              <code>{inv.id}</code>
-            </li>
+            <div key={inv.id} className="list-item">
+              <div className="flex items-center gap-2">
+                <span className={`badge ${statusBadge[inv.status] || "badge-blue"}`}>
+                  {inv.status}
+                </span>
+                <strong>${inv.subtotal.toFixed(2)}</strong>
+                <span style={{ color: "var(--text2)", fontSize: 13 }}>
+                  {inv.period_start} &rarr; {inv.period_end}
+                </span>
+              </div>
+              <div style={{ marginTop: 6 }}>
+                <code>{inv.id}</code>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

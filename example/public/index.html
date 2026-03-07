@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TokenToll Playground</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232736;
+    --border: #2e3348;
+    --text: #e4e6f0;
+    --text2: #8b8fa8;
+    --accent: #ff6b35;
+    --accent2: #ff8c5a;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --yellow: #eab308;
+    --purple: #a855f7;
+    --radius: 10px;
+    --mono: 'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ──────────────────────────────────────────────── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header .logo { font-size: 24px; }
+  header h1 { font-size: 18px; font-weight: 600; }
+  header .subtitle { color: var(--text2); font-size: 13px; margin-left: auto; }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block; margin-right: 6px;
+  }
+  .status-dot.ok { background: var(--green); }
+  .status-dot.err { background: var(--red); }
+  .status-dot.pending { background: var(--yellow); }
+
+  /* ── Layout ──────────────────────────────────────────────── */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ── Sidebar ─────────────────────────────────────────────── */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: sticky;
+    top: 76px;
+    align-self: start;
+  }
+
+  .sidebar h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text2);
+    padding: 12px 12px 6px;
+  }
+
+  .sidebar button {
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    padding: 10px 14px;
+    text-align: left;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sidebar button:hover { background: var(--surface2); color: var(--text); }
+  .sidebar button.active { background: var(--accent); color: #fff; font-weight: 500; }
+  .sidebar button .icon { font-size: 16px; width: 22px; text-align: center; }
+
+  /* ── Main Panel ──────────────────────────────────────────── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .panel h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .panel .desc {
+    color: var(--text2);
+    font-size: 13px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── Forms ───────────────────────────────────────────────── */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .form-row.single { grid-template-columns: 1fr; }
+
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+
+  .form-group label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    font-family: inherit;
+  }
+
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 60px; font-family: var(--mono); font-size: 12px; }
+
+  /* ── Buttons ─────────────────────────────────────────────── */
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { opacity: 0.85; }
+
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* ── Response Box ────────────────────────────────────────── */
+  .response-box {
+    margin-top: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .response-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .response-header .method-badge {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .method-POST { background: rgba(34,197,94,0.15); color: var(--green); }
+  .method-GET { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .method-PUT { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .method-PATCH { background: rgba(168,85,247,0.15); color: var(--purple); }
+  .method-DELETE { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  .status-badge {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .status-2xx { background: rgba(34,197,94,0.15); color: var(--green); }
+  .status-4xx { background: rgba(239,68,68,0.15); color: var(--red); }
+  .status-5xx { background: rgba(239,68,68,0.25); color: var(--red); }
+
+  .response-body {
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 400px;
+    overflow-y: auto;
+    color: var(--text);
+  }
+
+  /* ── State Bar ───────────────────────────────────────────── */
+  .state-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+
+  .state-item { display: flex; flex-direction: column; gap: 2px; }
+  .state-item .label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text2); }
+  .state-item .value { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .state-item .value.none { color: var(--text2); font-style: italic; }
+
+  /* ── Log ─────────────────────────────────────────────────── */
+  .log-list {
+    list-style: none;
+    max-height: 300px;
+    overflow-y: auto;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  .log-list li {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .log-list .time { color: var(--text2); flex-shrink: 0; }
+
+  /* ── Info Box ────────────────────────────────────────────── */
+  .info-box {
+    background: rgba(59,130,246,0.08);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    color: var(--blue);
+  }
+
+  .warn-box {
+    background: rgba(234,179,8,0.08);
+    border: 1px solid rgba(234,179,8,0.2);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    color: var(--yellow);
+  }
+
+  .divider { border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── Responsive ──────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .sidebar { position: static; flex-direction: row; flex-wrap: wrap; }
+    .sidebar h3 { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🐾</span>
+  <h1>TokenToll Playground</h1>
+  <span class="subtitle" id="health-status">
+    <span class="status-dot pending"></span> Checking API...
+  </span>
+</header>
+
+<!-- ── State Bar (persists context) ──────────────────────── -->
+<div class="container">
+<nav class="sidebar">
+  <h3>Setup</h3>
+  <button class="active" data-panel="setup" onclick="showPanel('setup')">
+    <span class="icon">⚡</span> Quick Setup
+  </button>
+  <button data-panel="tenants" onclick="showPanel('tenants')">
+    <span class="icon">🏢</span> Tenants
+  </button>
+  <button data-panel="api-keys" onclick="showPanel('api-keys')">
+    <span class="icon">🔑</span> API Keys
+  </button>
+
+  <h3>Customers</h3>
+  <button data-panel="customers" onclick="showPanel('customers')">
+    <span class="icon">👤</span> Customers
+  </button>
+  <button data-panel="plans" onclick="showPanel('plans')">
+    <span class="icon">📋</span> Plans
+  </button>
+  <button data-panel="budgets" onclick="showPanel('budgets')">
+    <span class="icon">📊</span> Budgets
+  </button>
+  <button data-panel="credits" onclick="showPanel('credits')">
+    <span class="icon">💰</span> Credits
+  </button>
+
+  <h3>Usage & Billing</h3>
+  <button data-panel="entitlements" onclick="showPanel('entitlements')">
+    <span class="icon">🔒</span> Check Quota
+  </button>
+  <button data-panel="events" onclick="showPanel('events')">
+    <span class="icon">📤</span> Send Events
+  </button>
+  <button data-panel="balance" onclick="showPanel('balance')">
+    <span class="icon">💳</span> Balance
+  </button>
+  <button data-panel="invoices" onclick="showPanel('invoices')">
+    <span class="icon">🧾</span> Invoices
+  </button>
+
+  <h3>Advanced</h3>
+  <button data-panel="batch" onclick="showPanel('batch')">
+    <span class="icon">🚀</span> Batch Events
+  </button>
+  <button data-panel="scenario" onclick="showPanel('scenario')">
+    <span class="icon">🎬</span> Full Scenario
+  </button>
+  <button data-panel="log" onclick="showPanel('log')">
+    <span class="icon">📜</span> Request Log
+  </button>
+</nav>
+
+<main>
+
+<!-- ── State Bar ──────────────────────────────────────────── -->
+<div class="state-bar" id="state-bar">
+  <div class="state-item">
+    <span class="label">Tenant ID</span>
+    <span class="value none" id="st-tenant">not set</span>
+  </div>
+  <div class="state-item">
+    <span class="label">API Key</span>
+    <span class="value none" id="st-apikey">not set</span>
+  </div>
+  <div class="state-item">
+    <span class="label">Customer ID</span>
+    <span class="value none" id="st-customer">not set</span>
+  </div>
+  <div class="state-item">
+    <span class="label">Plan</span>
+    <span class="value none" id="st-plan">not set</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Quick Setup
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel active" id="panel-setup">
+  <h2>⚡ Quick Setup</h2>
+  <p class="desc">Create a tenant, API key, and customer in one click. This sets up everything you need to start testing.</p>
+
+  <div class="info-box">
+    This calls 4 API endpoints in sequence: create tenant → create API key → list plans → create customer.
+    The operator key is set server-side (OPERATOR_API_KEY env var).
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Tenant Name</label>
+      <input id="setup-tenant-name" value="My AI App" />
+    </div>
+    <div class="form-group">
+      <label>Tenant Slug</label>
+      <input id="setup-tenant-slug" value="" placeholder="auto-generated" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Customer Name</label>
+      <input id="setup-customer-name" value="Alice Johnson" />
+    </div>
+    <div class="form-group">
+      <label>Customer External ID</label>
+      <input id="setup-customer-ext" value="user_alice" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="runQuickSetup()">🚀 Run Quick Setup</button>
+  </div>
+
+  <div id="setup-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Tenants
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-tenants">
+  <h2>🏢 Tenants</h2>
+  <p class="desc">Create and manage tenants. Each tenant represents a SaaS company with isolated data.</p>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Name</label>
+      <input id="tenant-name" placeholder="Acme AI" />
+    </div>
+    <div class="form-group">
+      <label>Slug</label>
+      <input id="tenant-slug" placeholder="acme-ai" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="createTenant()">Create Tenant</button>
+    <button class="btn btn-secondary" onclick="listTenants()">List Tenants</button>
+  </div>
+
+  <div id="tenants-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: API Keys
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-api-keys">
+  <h2>🔑 API Keys</h2>
+  <p class="desc">Generate and manage API keys for your tenant. Keys start with <code>tt_</code> and are shown only once.</p>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Key Name</label>
+      <input id="apikey-name" value="playground" />
+    </div>
+    <div class="form-group">
+      <label>Tenant ID</label>
+      <input id="apikey-tenant" placeholder="from state bar" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="createApiKey()">Create API Key</button>
+    <button class="btn btn-secondary" onclick="listApiKeys()">List Keys</button>
+  </div>
+
+  <div id="api-keys-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Customers
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-customers">
+  <h2>👤 Customers</h2>
+  <p class="desc">Create customers under your tenant and assign them a pricing plan.</p>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>External ID</label>
+      <input id="cust-ext-id" placeholder="user_123" />
+    </div>
+    <div class="form-group">
+      <label>Name</label>
+      <input id="cust-name" placeholder="Bob Smith" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Email</label>
+      <input id="cust-email" placeholder="bob@example.com" />
+    </div>
+    <div class="form-group">
+      <label>Plan ID</label>
+      <input id="cust-plan" placeholder="from Plans tab" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="createCustomer()">Create Customer</button>
+    <button class="btn btn-secondary" onclick="listCustomers()">List Customers</button>
+  </div>
+
+  <div id="customers-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Plans
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-plans">
+  <h2>📋 Plans</h2>
+  <p class="desc">View available pricing plans for your tenant. Plans are defined in YAML files under <code>config/plans/</code>.</p>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="listPlans()">Load Plans</button>
+    <button class="btn btn-secondary" onclick="listProviders()">List AI Providers</button>
+  </div>
+
+  <div id="plans-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Budgets
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-budgets">
+  <h2>📊 Budgets</h2>
+  <p class="desc">Set per-customer spending caps with alert thresholds. Webhooks fire when thresholds are crossed.</p>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Budget Cap ($)</label>
+      <input id="budget-cap" type="number" value="50" step="0.01" />
+    </div>
+    <div class="form-group">
+      <label>Alert Thresholds (comma-separated)</label>
+      <input id="budget-thresholds" value="0.5, 0.8, 1.0" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="setBudget()">Set Budget</button>
+    <button class="btn btn-secondary" onclick="getBudget()">Get Budget</button>
+    <button class="btn btn-danger btn-sm" onclick="deleteBudget()">Delete Budget</button>
+  </div>
+
+  <div id="budgets-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Credits
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-credits">
+  <h2>💰 Prepaid Credits</h2>
+  <p class="desc">Add prepaid credits to a customer's wallet. Credits are applied before invoicing. <strong>Requires operator key.</strong></p>
+
+  <div class="form-row single">
+    <div class="form-group">
+      <label>Amount ($)</label>
+      <input id="credit-amount" type="number" value="100" step="0.01" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="addCredits()">Add Credits</button>
+  </div>
+
+  <div id="credits-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Check Quota
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-entitlements">
+  <h2>🔒 Check Entitlement</h2>
+  <p class="desc">Check if a customer has enough quota before serving a request. Call this <strong>before</strong> calling your AI provider.</p>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Meter Name</label>
+      <input id="ent-meter" value="token_count" />
+    </div>
+    <div class="form-group">
+      <label>Quantity</label>
+      <input id="ent-qty" type="number" value="5000" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="checkEntitlement()">Check Quota</button>
+    <button class="btn btn-secondary" onclick="checkEntitlementOver()">Try Over Limit (999999999)</button>
+  </div>
+
+  <div id="entitlements-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Send Events
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-events">
+  <h2>📤 Send Usage Event</h2>
+  <p class="desc">Report usage after serving a request. Events are idempotent — same event_id won't be double-counted.</p>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Meter Name</label>
+      <input id="evt-meter" value="token_count" />
+    </div>
+    <div class="form-group">
+      <label>Quantity</label>
+      <input id="evt-qty" type="number" value="1500" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Provider (optional)</label>
+      <select id="evt-provider">
+        <option value="">None</option>
+        <option value="openai" selected>OpenAI</option>
+        <option value="anthropic">Anthropic</option>
+        <option value="google">Google</option>
+        <option value="mistral">Mistral</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="groq">Groq</option>
+        <option value="meta">Meta</option>
+        <option value="cohere">Cohere</option>
+        <option value="xai">xAI</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Model (optional)</label>
+      <input id="evt-model" value="gpt-4o" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="sendEvent()">Send Event</button>
+    <button class="btn btn-secondary" onclick="sendDuplicate()">Send Duplicate (test idempotency)</button>
+  </div>
+
+  <div id="events-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Batch Events
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-batch">
+  <h2>🚀 Batch Events</h2>
+  <p class="desc">Send multiple usage events in one request. Each event needs a unique event_id.</p>
+
+  <div class="form-row single">
+    <div class="form-group">
+      <label>Number of events to generate</label>
+      <input id="batch-count" type="number" value="5" min="1" max="100" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Meter</label>
+      <input id="batch-meter" value="token_count" />
+    </div>
+    <div class="form-group">
+      <label>Quantity per event</label>
+      <input id="batch-qty" type="number" value="500" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="sendBatch()">Send Batch</button>
+  </div>
+
+  <div id="batch-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Balance
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-balance">
+  <h2>💳 Customer Balance</h2>
+  <p class="desc">View current usage, credit balance, billing cycle, and estimated cost for the active customer.</p>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="getBalance()">Get Balance</button>
+  </div>
+
+  <div id="balance-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Invoices
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-invoices">
+  <h2>🧾 Invoices</h2>
+  <p class="desc">View generated invoices. Invoices are created by the invoice worker at the end of each billing cycle.</p>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="listInvoices()">Load Invoices</button>
+  </div>
+
+  <div id="invoices-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Full Scenario
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-scenario">
+  <h2>🎬 Full Scenario Runner</h2>
+  <p class="desc">Run a complete end-to-end billing scenario automatically. This demonstrates the full TokenToll lifecycle.</p>
+
+  <div class="info-box">
+    This will run the following steps in order:<br/>
+    1. Create a new tenant<br/>
+    2. Generate an API key<br/>
+    3. List available plans<br/>
+    4. Create a customer on the first plan<br/>
+    5. Set a $100 budget with 50%, 80%, 100% alerts<br/>
+    6. Check entitlement (should be allowed)<br/>
+    7. Send 3 usage events (different providers/models)<br/>
+    8. Check balance (shows accumulated usage + estimated cost)<br/>
+    9. Check entitlement again (should still be allowed)<br/>
+    10. Send duplicate event (test idempotency)<br/>
+    11. Check balance again (should be unchanged from #8)
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Company Name</label>
+      <input id="scenario-name" value="Demo Corp" />
+    </div>
+    <div class="form-group">
+      <label>Customer Name</label>
+      <input id="scenario-customer" value="Jane Demo" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="scenario-btn" onclick="runFullScenario()">▶ Run Full Scenario</button>
+  </div>
+
+  <div id="scenario-response"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PANEL: Request Log
+     ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-log">
+  <h2>📜 Request Log</h2>
+  <p class="desc">All API calls made during this session, newest first.</p>
+
+  <div class="actions" style="margin-bottom: 12px;">
+    <button class="btn btn-secondary btn-sm" onclick="clearLog()">Clear Log</button>
+  </div>
+
+  <ul class="log-list" id="request-log"></ul>
+</div>
+
+</main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// State
+// ══════════════════════════════════════════════════════════════
+
+const state = {
+  tenantId: null,
+  apiKey: null,
+  customerId: null,
+  customerExtId: null,
+  planId: null,
+  planName: null,
+  lastEventId: null,
+};
+
+const log = [];
+
+function updateState(updates) {
+  Object.assign(state, updates);
+  if (state.tenantId) {
+    el("st-tenant").textContent = state.tenantId;
+    el("st-tenant").className = "value";
+    el("apikey-tenant").value = state.tenantId;
+  }
+  if (state.apiKey) {
+    el("st-apikey").textContent = state.apiKey.slice(0, 12) + "...";
+    el("st-apikey").className = "value";
+  }
+  if (state.customerId) {
+    el("st-customer").textContent = state.customerId;
+    el("st-customer").className = "value";
+  }
+  if (state.planId) {
+    el("st-plan").textContent = state.planName || state.planId;
+    el("st-plan").className = "value";
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// Helpers
+// ══════════════════════════════════════════════════════════════
+
+function el(id) { return document.getElementById(id); }
+
+function showPanel(name) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".sidebar button").forEach(b => b.classList.remove("active"));
+  el("panel-" + name).classList.add("active");
+  document.querySelector(`[data-panel="${name}"]`).classList.add("active");
+}
+
+function genSlug(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Date.now().toString(36);
+}
+
+function genEventId() {
+  return "evt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+}
+
+function statusClass(code) {
+  if (code >= 200 && code < 300) return "status-2xx";
+  if (code >= 400 && code < 500) return "status-4xx";
+  return "status-5xx";
+}
+
+function renderResponse(containerId, method, path, status, data) {
+  const time = new Date().toLocaleTimeString();
+  log.unshift({ time, method, path, status, data });
+
+  el(containerId).innerHTML = `
+    <div class="response-box">
+      <div class="response-header">
+        <div>
+          <span class="method-badge method-${method}">${method}</span>
+          <span style="margin-left:8px; font-family:var(--mono)">${path}</span>
+        </div>
+        <span class="status-badge ${statusClass(status)}">${status}</span>
+      </div>
+      <div class="response-body">${typeof data === "string" ? data : JSON.stringify(data, null, 2)}</div>
+    </div>
+  `;
+
+  // Update log panel
+  const logEl = el("request-log");
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="time">${time}</span>
+    <span class="method-badge method-${method}" style="font-size:10px">${method}</span>
+    <span style="flex:1">${path}</span>
+    <span class="status-badge ${statusClass(status)}" style="font-size:10px">${status}</span>`;
+  logEl.prepend(li);
+}
+
+async function api(method, path, body, authOverride) {
+  const headers = { "Content-Type": "application/json" };
+  if (authOverride) {
+    headers["Authorization"] = `Bearer ${authOverride}`;
+  } else if (state.apiKey) {
+    headers["Authorization"] = `Bearer ${state.apiKey}`;
+  }
+  // If no auth header set, the proxy will use the operator key
+
+  const opts = { method, headers };
+  if (body && method !== "GET") {
+    opts.body = JSON.stringify(body);
+  }
+
+  const res = await fetch("/api" + path, opts);
+  let data;
+  try {
+    const text = await res.text();
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+
+  return { status: res.status, data };
+}
+
+function clearLog() {
+  log.length = 0;
+  el("request-log").innerHTML = "";
+}
+
+// ══════════════════════════════════════════════════════════════
+// Health Check
+// ══════════════════════════════════════════════════════════════
+
+async function checkHealth() {
+  try {
+    const res = await fetch("/api/health");
+    const data = await res.json();
+    if (data.status === "ok") {
+      el("health-status").innerHTML = '<span class="status-dot ok"></span> API Connected';
+    } else {
+      el("health-status").innerHTML = '<span class="status-dot err"></span> API Degraded';
+    }
+  } catch {
+    el("health-status").innerHTML = '<span class="status-dot err"></span> API Unreachable';
+  }
+}
+
+checkHealth();
+
+// ══════════════════════════════════════════════════════════════
+// Quick Setup
+// ══════════════════════════════════════════════════════════════
+
+async function runQuickSetup() {
+  const name = el("setup-tenant-name").value || "My AI App";
+  const slug = el("setup-tenant-slug").value || genSlug(name);
+  const custName = el("setup-customer-name").value || "Alice";
+  const custExt = el("setup-customer-ext").value || "user_alice";
+
+  let output = "";
+
+  function step(n, label) {
+    output += `\n━━━ Step ${n}: ${label} ━━━\n`;
+  }
+
+  // 1. Create tenant
+  step(1, "Create Tenant");
+  let r = await api("POST", "/v1/tenants", { name, slug });
+  renderResponse("setup-response", "POST", "/v1/tenants", r.status, r.data);
+  if (r.status !== 201) { output += JSON.stringify(r.data, null, 2); el("setup-response").querySelector(".response-body").textContent = "Step 1 failed:\n" + JSON.stringify(r.data, null, 2); return; }
+  const tenantId = r.data.id;
+  output += `Tenant created: ${tenantId}\n`;
+
+  // 2. Create API key
+  step(2, "Create API Key");
+  r = await api("POST", `/v1/tenants/${tenantId}/api-keys`, { name: "playground" });
+  if (r.status !== 201) { el("setup-response").querySelector(".response-body").textContent = output + "\nStep 2 failed:\n" + JSON.stringify(r.data, null, 2); return; }
+  const apiKeyVal = r.data.key;
+  output += `API key created: ${apiKeyVal.slice(0, 15)}...\n`;
+
+  updateState({ tenantId, apiKey: apiKeyVal });
+
+  // 3. List plans
+  step(3, "List Plans");
+  r = await api("GET", `/v1/tenants/${tenantId}/plans`, null, apiKeyVal);
+  if (r.status !== 200 || !r.data.length) { el("setup-response").querySelector(".response-body").textContent = output + "\nStep 3 failed or no plans:\n" + JSON.stringify(r.data, null, 2); return; }
+  const plan = r.data[0];
+  output += `Found ${r.data.length} plan(s). Using: "${plan.name}" (${plan.pricing_model})\n`;
+
+  // 4. Create customer
+  step(4, "Create Customer");
+  r = await api("POST", `/v1/tenants/${tenantId}/customers`, {
+    external_id: custExt, plan_id: plan.id, name: custName
+  }, apiKeyVal);
+  if (r.status !== 201) { el("setup-response").querySelector(".response-body").textContent = output + "\nStep 4 failed:\n" + JSON.stringify(r.data, null, 2); return; }
+  output += `Customer created: ${r.data.id} (${r.data.name})\n`;
+
+  updateState({ customerId: r.data.id, customerExtId: r.data.external_id, planId: plan.id, planName: plan.name });
+
+  output += `\n✅ Setup complete! You can now:\n`;
+  output += `  • Send events (📤)\n`;
+  output += `  • Check quota (🔒)\n`;
+  output += `  • View balance (💳)\n`;
+  output += `  • Set budgets (📊)\n`;
+  output += `  • Add credits (💰)\n`;
+
+  renderResponse("setup-response", "POST", "/v1/tenants + api-keys + plans + customers", 201, output);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Tenants
+// ══════════════════════════════════════════════════════════════
+
+async function createTenant() {
+  const name = el("tenant-name").value;
+  const slug = el("tenant-slug").value || genSlug(name);
+  const r = await api("POST", "/v1/tenants", { name, slug });
+  if (r.status === 201) updateState({ tenantId: r.data.id });
+  renderResponse("tenants-response", "POST", "/v1/tenants", r.status, r.data);
+}
+
+async function listTenants() {
+  const r = await api("GET", "/v1/tenants");
+  renderResponse("tenants-response", "GET", "/v1/tenants", r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// API Keys
+// ══════════════════════════════════════════════════════════════
+
+async function createApiKey() {
+  const tid = el("apikey-tenant").value || state.tenantId;
+  if (!tid) { alert("Set a tenant ID first"); return; }
+  const r = await api("POST", `/v1/tenants/${tid}/api-keys`, { name: el("apikey-name").value });
+  if (r.status === 201) updateState({ apiKey: r.data.key });
+  renderResponse("api-keys-response", "POST", `/v1/tenants/${tid}/api-keys`, r.status, r.data);
+}
+
+async function listApiKeys() {
+  const tid = state.tenantId;
+  if (!tid) { alert("Set a tenant ID first"); return; }
+  const r = await api("GET", `/v1/tenants/${tid}/api-keys`);
+  renderResponse("api-keys-response", "GET", `/v1/tenants/${tid}/api-keys`, r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Customers
+// ══════════════════════════════════════════════════════════════
+
+async function createCustomer() {
+  const tid = state.tenantId;
+  if (!tid) { alert("Create a tenant first"); return; }
+  const body = {
+    external_id: el("cust-ext-id").value,
+    plan_id: el("cust-plan").value || state.planId,
+    name: el("cust-name").value || undefined,
+    email: el("cust-email").value || undefined,
+  };
+  const r = await api("POST", `/v1/tenants/${tid}/customers`, body);
+  if (r.status === 201) updateState({ customerId: r.data.id, customerExtId: r.data.external_id, planId: r.data.plan_id });
+  renderResponse("customers-response", "POST", `/v1/tenants/${tid}/customers`, r.status, r.data);
+}
+
+async function listCustomers() {
+  const tid = state.tenantId;
+  if (!tid) { alert("Create a tenant first"); return; }
+  const r = await api("GET", `/v1/tenants/${tid}/customers`);
+  renderResponse("customers-response", "GET", `/v1/tenants/${tid}/customers`, r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Plans
+// ══════════════════════════════════════════════════════════════
+
+async function listPlans() {
+  const tid = state.tenantId;
+  if (!tid) { alert("Create a tenant first"); return; }
+  const r = await api("GET", `/v1/tenants/${tid}/plans`);
+  if (r.status === 200 && r.data.length) {
+    updateState({ planId: r.data[0].id, planName: r.data[0].name });
+    if (el("cust-plan")) el("cust-plan").value = r.data[0].id;
+  }
+  renderResponse("plans-response", "GET", `/v1/tenants/${tid}/plans`, r.status, r.data);
+}
+
+async function listProviders() {
+  const r = await api("GET", "/v1/providers");
+  renderResponse("plans-response", "GET", "/v1/providers", r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Budgets
+// ══════════════════════════════════════════════════════════════
+
+async function setBudget() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  const thresholds = el("budget-thresholds").value.split(",").map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+  const r = await api("PUT", `/v1/tenants/${tid}/customers/${cid}/budget`, {
+    cap: parseFloat(el("budget-cap").value), alert_thresholds: thresholds
+  });
+  renderResponse("budgets-response", "PUT", `.../customers/${cid}/budget`, r.status, r.data);
+}
+
+async function getBudget() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  const r = await api("GET", `/v1/tenants/${tid}/customers/${cid}/budget`);
+  renderResponse("budgets-response", "GET", `.../customers/${cid}/budget`, r.status, r.data);
+}
+
+async function deleteBudget() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  const r = await api("DELETE", `/v1/tenants/${tid}/customers/${cid}/budget`);
+  renderResponse("budgets-response", "DELETE", `.../customers/${cid}/budget`, r.status, r.data || "Budget deleted");
+}
+
+// ══════════════════════════════════════════════════════════════
+// Credits
+// ══════════════════════════════════════════════════════════════
+
+async function addCredits() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  // Credits require operator key — don't send tenant API key
+  const r = await api("POST", `/v1/tenants/${tid}/customers/${cid}/credits`, {
+    amount: parseFloat(el("credit-amount").value)
+  }, null); // null auth → proxy uses operator key
+  renderResponse("credits-response", "POST", `.../customers/${cid}/credits`, r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Entitlements
+// ══════════════════════════════════════════════════════════════
+
+async function checkEntitlement() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  const r = await api("POST", `/v1/tenants/${tid}/customers/${cid}/check-entitlement`, {
+    meter_name: el("ent-meter").value, quantity: parseFloat(el("ent-qty").value)
+  });
+  renderResponse("entitlements-response", "POST", `.../check-entitlement`, r.status, r.data);
+}
+
+async function checkEntitlementOver() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  const r = await api("POST", `/v1/tenants/${tid}/customers/${cid}/check-entitlement`, {
+    meter_name: el("ent-meter").value, quantity: 999999999
+  });
+  renderResponse("entitlements-response", "POST", `.../check-entitlement (over-limit)`, r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Events
+// ══════════════════════════════════════════════════════════════
+
+async function sendEvent() {
+  const cid = state.customerExtId || state.customerId;
+  if (!cid) { alert("Create a customer first"); return; }
+  const eventId = genEventId();
+  state.lastEventId = eventId;
+  const body = {
+    event_id: eventId,
+    customer_id: state.customerId,
+    meter_name: el("evt-meter").value,
+    quantity: parseFloat(el("evt-qty").value),
+    timestamp: new Date().toISOString(),
+  };
+  const provider = el("evt-provider").value;
+  const model = el("evt-model").value;
+  if (provider) body.provider = provider;
+  if (model) body.model = model;
+
+  const r = await api("POST", "/v1/events", body);
+  renderResponse("events-response", "POST", "/v1/events", r.status, r.data);
+}
+
+async function sendDuplicate() {
+  if (!state.lastEventId) { alert("Send an event first"); return; }
+  const body = {
+    event_id: state.lastEventId,
+    customer_id: state.customerId,
+    meter_name: el("evt-meter").value,
+    quantity: 99999,
+    timestamp: new Date().toISOString(),
+  };
+  const r = await api("POST", "/v1/events", body);
+  renderResponse("events-response", "POST", "/v1/events (DUPLICATE — should be accepted but not counted)", r.status,
+    `Event ID: ${state.lastEventId} (reused)\nQuantity sent: 99999 (should be ignored by worker)\n\n${JSON.stringify(r.data, null, 2)}`);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Batch Events
+// ══════════════════════════════════════════════════════════════
+
+async function sendBatch() {
+  const cid = state.customerId;
+  if (!cid) { alert("Create a customer first"); return; }
+  const count = parseInt(el("batch-count").value) || 5;
+  const events = [];
+  for (let i = 0; i < count; i++) {
+    events.push({
+      event_id: genEventId(),
+      customer_id: cid,
+      meter_name: el("batch-meter").value,
+      quantity: parseFloat(el("batch-qty").value),
+      timestamp: new Date().toISOString(),
+    });
+  }
+  const r = await api("POST", "/v1/events", { events });
+  renderResponse("batch-response", "POST", `/v1/events (batch of ${count})`, r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Balance
+// ══════════════════════════════════════════════════════════════
+
+async function getBalance() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  const r = await api("GET", `/v1/tenants/${tid}/customers/${cid}/balance`);
+  renderResponse("balance-response", "GET", `.../customers/${cid}/balance`, r.status, r.data);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Invoices
+// ══════════════════════════════════════════════════════════════
+
+async function listInvoices() {
+  const tid = state.tenantId, cid = state.customerId;
+  if (!tid || !cid) { alert("Run setup first"); return; }
+  const r = await api("GET", `/v1/tenants/${tid}/customers/${cid}/invoices`);
+  const msg = r.data && r.data.length === 0
+    ? "No invoices yet.\n\nInvoices are generated by the invoice worker at the end of each billing cycle.\nThe worker runs on a schedule (default: every 60 minutes)."
+    : r.data;
+  renderResponse("invoices-response", "GET", `.../customers/${cid}/invoices`, r.status, msg);
+}
+
+// ══════════════════════════════════════════════════════════════
+// Full Scenario
+// ══════════════════════════════════════════════════════════════
+
+async function runFullScenario() {
+  const btn = el("scenario-btn");
+  btn.disabled = true;
+  btn.textContent = "⏳ Running...";
+
+  const companyName = el("scenario-name").value || "Demo Corp";
+  const customerName = el("scenario-customer").value || "Jane Demo";
+  const slug = genSlug(companyName);
+
+  let output = "";
+  let stepNum = 0;
+
+  function step(label) {
+    stepNum++;
+    output += `\n${"━".repeat(60)}\n  Step ${stepNum}: ${label}\n${"━".repeat(60)}\n`;
+    renderResponse("scenario-response", "POST", "Full Scenario", 200, output + "\n⏳ Running...");
+  }
+
+  function result(data) {
+    output += JSON.stringify(data, null, 2) + "\n";
+  }
+
+  try {
+    // 1. Create tenant
+    step("Create Tenant");
+    let r = await api("POST", "/v1/tenants", { name: companyName, slug });
+    result(r.data);
+    if (r.status !== 201) throw new Error("Failed to create tenant");
+    const tid = r.data.id;
+
+    // 2. Create API key
+    step("Create API Key");
+    r = await api("POST", `/v1/tenants/${tid}/api-keys`, { name: "scenario" });
+    result(r.data);
+    if (r.status !== 201) throw new Error("Failed to create API key");
+    const key = r.data.key;
+
+    // 3. List plans
+    step("List Plans");
+    r = await api("GET", `/v1/tenants/${tid}/plans`, null, key);
+    result(r.data);
+    const planId = r.data[0]?.id;
+    if (!planId) throw new Error("No plans found");
+    output += `\n→ Using plan: "${r.data[0].name}" (${r.data[0].pricing_model})\n`;
+
+    // 4. Create customer
+    step("Create Customer");
+    r = await api("POST", `/v1/tenants/${tid}/customers`, {
+      external_id: "demo_user", plan_id: planId, name: customerName, email: "jane@demo.com"
+    }, key);
+    result(r.data);
+    if (r.status !== 201) throw new Error("Failed to create customer");
+    const cid = r.data.id;
+
+    // Update global state
+    updateState({ tenantId: tid, apiKey: key, customerId: cid, customerExtId: "demo_user", planId, planName: r.data.plan_id });
+
+    // 5. Set budget
+    step("Set Budget ($100, alerts at 50%, 80%, 100%)");
+    r = await api("PUT", `/v1/tenants/${tid}/customers/${cid}/budget`, {
+      cap: 100, alert_thresholds: [0.5, 0.8, 1.0]
+    }, key);
+    result(r.data);
+
+    // 6. Check entitlement
+    step("Check Entitlement (5000 tokens)");
+    r = await api("POST", `/v1/tenants/${tid}/customers/${cid}/check-entitlement`, {
+      meter_name: "token_count", quantity: 5000
+    }, key);
+    result(r.data);
+    output += `\n→ Allowed: ${r.data.allowed}${r.data.remaining != null ? `, Remaining: ${r.data.remaining}` : ""}\n`;
+
+    // 7a. Send event — OpenAI GPT-4o
+    step("Send Event #1 — OpenAI GPT-4o (2000 tokens)");
+    const evtId1 = genEventId();
+    r = await api("POST", "/v1/events", {
+      event_id: evtId1, customer_id: cid, meter_name: "token_count",
+      quantity: 2000, provider: "openai", model: "gpt-4o",
+      timestamp: new Date().toISOString()
+    }, key);
+    result(r.data);
+
+    // 7b. Send event — Anthropic Claude
+    step("Send Event #2 — Anthropic Claude 3.5 Sonnet (1500 tokens)");
+    r = await api("POST", "/v1/events", {
+      event_id: genEventId(), customer_id: cid, meter_name: "token_count",
+      quantity: 1500, provider: "anthropic", model: "claude-3-5-sonnet",
+      timestamp: new Date().toISOString()
+    }, key);
+    result(r.data);
+
+    // 7c. Send event — Google Gemini
+    step("Send Event #3 — Google Gemini 2.5 Flash (3000 tokens)");
+    r = await api("POST", "/v1/events", {
+      event_id: genEventId(), customer_id: cid, meter_name: "token_count",
+      quantity: 3000, provider: "google", model: "gemini-2.5-flash",
+      timestamp: new Date().toISOString()
+    }, key);
+    result(r.data);
+
+    // 8. Check balance
+    step("Check Balance (should show accumulated usage)");
+    r = await api("GET", `/v1/tenants/${tid}/customers/${cid}/balance`, null, key);
+    result(r.data);
+    if (r.data.estimated_cost != null) {
+      output += `\n→ Estimated cost so far: $${r.data.estimated_cost.toFixed(4)}\n`;
+    }
+    const balanceBefore = r.data;
+
+    // Wait a moment for worker to process
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    // 9. Check entitlement again
+    step("Check Entitlement Again (should still be allowed)");
+    r = await api("POST", `/v1/tenants/${tid}/customers/${cid}/check-entitlement`, {
+      meter_name: "token_count", quantity: 5000
+    }, key);
+    result(r.data);
+
+    // 10. Send duplicate
+    step("Send Duplicate Event (same event_id as #1)");
+    r = await api("POST", "/v1/events", {
+      event_id: evtId1, customer_id: cid, meter_name: "token_count",
+      quantity: 99999, provider: "openai", model: "gpt-4o",
+      timestamp: new Date().toISOString()
+    }, key);
+    result(r.data);
+    output += `\n→ Sent event_id=${evtId1} again with qty=99999\n`;
+    output += `→ API accepted it (idempotent), but worker will skip the duplicate\n`;
+
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    // 11. Check balance again
+    step("Check Balance Again (should be unchanged — duplicate not counted)");
+    r = await api("GET", `/v1/tenants/${tid}/customers/${cid}/balance`, null, key);
+    result(r.data);
+
+    output += `\n${"═".repeat(60)}\n`;
+    output += `  ✅ SCENARIO COMPLETE\n`;
+    output += `${"═".repeat(60)}\n\n`;
+    output += `  Tenant:    ${tid}\n`;
+    output += `  API Key:   ${key.slice(0, 15)}...\n`;
+    output += `  Customer:  ${cid} (${customerName})\n`;
+    output += `  Plan:      ${planId}\n`;
+    output += `  Events:    3 sent + 1 duplicate (ignored)\n`;
+    if (r.data.estimated_cost != null) {
+      output += `  Est. Cost: $${r.data.estimated_cost.toFixed(4)}\n`;
+    }
+    output += `\n  All state saved — continue testing with the sidebar panels!\n`;
+
+    renderResponse("scenario-response", "POST", "Full Scenario (11 steps)", 200, output);
+  } catch (err) {
+    output += `\n❌ Error: ${err.message}\n`;
+    renderResponse("scenario-response", "POST", "Full Scenario", 500, output);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "▶ Run Full Scenario";
+  }
+}
+</script>
+
+</body>
+</html>

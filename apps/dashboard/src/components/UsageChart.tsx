@@ -1,5 +1,3 @@
-/** Simple bar chart for usage by meter — polling-based for now. */
-
 interface Props {
   data: Record<string, number>;
 }
@@ -14,8 +12,11 @@ export default function UsageChart({ data }: Props) {
         display: "flex",
         gap: 8,
         alignItems: "flex-end",
-        height: 120,
-        marginTop: 16,
+        height: 140,
+        padding: 16,
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
+        borderRadius: "var(--radius)",
       }}
     >
       {entries.map(([meter, qty]) => (
@@ -32,14 +33,16 @@ export default function UsageChart({ data }: Props) {
           <div
             style={{
               width: "100%",
-              height: `${(qty / maxVal) * 80}px`,
+              maxWidth: 60,
+              height: `${(qty / maxVal) * 90}px`,
               minHeight: qty > 0 ? 4 : 0,
-              backgroundColor: "#4a90d9",
+              background: "linear-gradient(to top, var(--accent), var(--accent2))",
               borderRadius: 4,
+              transition: "height 0.3s ease",
             }}
           />
-          <span style={{ fontSize: 12 }}>{meter}</span>
-          <span style={{ fontSize: 11, color: "#666" }}>{qty}</span>
+          <span style={{ fontSize: 12, color: "var(--text)" }}>{meter}</span>
+          <span style={{ fontSize: 11, color: "var(--text2)" }}>{qty.toLocaleString()}</span>
         </div>
       ))}
     </div>

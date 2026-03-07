@@ -17,42 +17,39 @@ export default function Login() {
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: "4rem auto", padding: 24 }}>
-      <h1>TokenToll</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>
-        Enter your API key to access the dashboard.
-      </p>
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: 16 }}>
-          <label htmlFor="baseUrl" style={{ display: "block", marginBottom: 4 }}>
-            API Base URL
-          </label>
-          <input
-            id="baseUrl"
-            type="text"
-            value={baseUrl}
-            onChange={(e) => setBaseUrl(e.target.value)}
-            placeholder="/api"
-            style={{ width: "100%", padding: 8 }}
-          />
+    <div className="login-page">
+      <div className="login-card">
+        <div className="brand">
+          <div className="logo">&#128062;</div>
+          <h1>TokenToll</h1>
+          <p>Enter your API key to access the dashboard.</p>
         </div>
-        <div style={{ marginBottom: 16 }}>
-          <label htmlFor="apiKey" style={{ display: "block", marginBottom: 4 }}>
-            API Key
-          </label>
-          <input
-            id="apiKey"
-            type="password"
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-            placeholder="Your API key"
-            style={{ width: "100%", padding: 8 }}
-          />
-        </div>
-        <button type="submit" style={{ padding: "8px 16px" }}>
-          Sign In
-        </button>
-      </form>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="baseUrl">API Base URL</label>
+            <input
+              id="baseUrl"
+              type="text"
+              value={baseUrl}
+              onChange={(e) => setBaseUrl(e.target.value)}
+              placeholder="/api"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="apiKey">API Key</label>
+            <input
+              id="apiKey"
+              type="password"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              placeholder="tt_your_api_key"
+            />
+          </div>
+          <button type="submit" style={{ width: "100%", marginTop: 8 }}>
+            Sign In
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

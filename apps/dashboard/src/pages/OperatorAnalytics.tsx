@@ -50,60 +50,50 @@ export default function OperatorAnalytics() {
     }
   };
 
-  if (loading && !analytics) return <p>Loading analytics…</p>;
-  if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+  if (loading && !analytics) return <p className="loading">Loading analytics...</p>;
+  if (error) return <p className="error-text">Error: {error}</p>;
 
   return (
     <div>
-      <h1>Analytics</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>
-        Overview of tenants, customers, usage, and invoices.
-      </p>
+      <div className="page-header">
+        <h1>Analytics</h1>
+        <p className="desc">Overview of tenants, customers, usage, and invoices.</p>
+      </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-          gap: 16,
-          marginBottom: 32,
-        }}
-      >
+      <div className="stat-grid">
         <StatCard label="Tenants" value={analytics?.tenants ?? 0} />
         <StatCard label="Customers" value={analytics?.customers ?? 0} />
         <StatCard label="Usage events (24h)" value={analytics?.usage_events_24h ?? 0} />
         <StatCard label="Invoices total" value={analytics?.invoices_total ?? 0} />
         <StatCard label="Invoices synced" value={analytics?.invoices_synced ?? 0} />
-        <StatCard label="Invoices failed" value={analytics?.invoices_failed ?? 0} />
+        <StatCard label="Invoices failed" value={analytics?.invoices_failed ?? 0} color="red" />
       </div>
 
-      <div style={{ padding: 16, border: "1px solid #ddd", borderRadius: 8, maxWidth: 400 }}>
-        <h3 style={{ marginTop: 0 }}>Config</h3>
-        <p style={{ fontSize: 14, color: "#666", marginBottom: 12 }}>
+      <div className="card" style={{ maxWidth: 400 }}>
+        <h3>Config</h3>
+        <p className="desc">
           Reload plans and meters from YAML without restarting the API.
         </p>
         <button onClick={handleReloadConfig} disabled={reloading}>
-          {reloading ? "Reloading…" : "Reload Config"}
+          {reloading ? "Reloading..." : "Reload Config"}
         </button>
         {reloadMessage && (
-          <p style={{ marginTop: 8, fontSize: 14 }}>{reloadMessage}</p>
+          <p style={{ marginTop: 8, fontSize: 14, color: reloadMessage.startsWith("Error") ? "var(--red)" : "var(--green)" }}>
+            {reloadMessage}
+          </p>
         )}
       </div>
     </div>
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({ label, value, color }: { label: string; value: number; color?: string }) {
   return (
-    <div
-      style={{
-        padding: 20,
-        border: "1px solid #eee",
-        borderRadius: 8,
-        backgroundColor: "#fafafa",
-      }}
-    >
-      <div style={{ fontSize: 28, fontWeight: "bold" }}>{value}</div>
-      <div style={{ fontSize: 14, color: "#666" }}>{label}</div>
+    <div className="stat-card">
+      <div className="stat-value" style={color === "red" ? { color: "var(--red)" } : undefined}>
+        {value}
+      </div>
+      <div className="stat-label">{label}</div>
     </div>
   );
 }

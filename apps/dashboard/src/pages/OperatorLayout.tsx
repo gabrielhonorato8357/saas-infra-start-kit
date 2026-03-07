@@ -1,37 +1,41 @@
-import { Outlet, Link } from "react-router-dom";
+import { Outlet, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function OperatorLayout() {
   const { clearAuth } = useAuth();
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <aside
-        style={{
-          width: 200,
-          borderRight: "1px solid #ddd",
-          padding: 16,
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-        }}
-      >
-        <h2 style={{ margin: 0 }}>Operator</h2>
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <Link to="/operator">Tenants</Link>
-          <Link to="/operator/analytics">Analytics</Link>
-          <Link to="/operator/plans">Plans</Link>
-          <Link to="/operator/plans-config">Plans Config</Link>
-          <Link to="/operator/customers">Customers</Link>
+    <div className="dashboard-layout">
+      <aside className="sidebar">
+        <div className="sidebar-brand">
+          <span className="logo">&#128062;</span>
+          <h2>TokenToll</h2>
+        </div>
+        <div className="sidebar-section">Operator</div>
+        <nav>
+          <NavLink to="/operator" end>
+            <span className="nav-icon">&#127969;</span> Tenants
+          </NavLink>
+          <NavLink to="/operator/analytics">
+            <span className="nav-icon">&#128200;</span> Analytics
+          </NavLink>
+          <NavLink to="/operator/plans">
+            <span className="nav-icon">&#128179;</span> Plans
+          </NavLink>
+          <NavLink to="/operator/plans-config">
+            <span className="nav-icon">&#9881;&#65039;</span> Plans Config
+          </NavLink>
+          <NavLink to="/operator/customers">
+            <span className="nav-icon">&#128101;</span> Customers
+          </NavLink>
         </nav>
-        <button
-          onClick={clearAuth}
-          style={{ marginTop: "auto", padding: 8 }}
-        >
-          Sign Out
-        </button>
+        <div className="sidebar-footer">
+          <button className="btn-secondary" onClick={clearAuth} style={{ width: "100%" }}>
+            Sign Out
+          </button>
+        </div>
       </aside>
-      <main style={{ flex: 1, padding: 24 }}>
+      <main className="main-content fade-in">
         <Outlet />
       </main>
     </div>

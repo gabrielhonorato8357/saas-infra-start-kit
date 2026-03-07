@@ -54,36 +54,31 @@ export default function CustomerCredits() {
   };
 
   if (!tenantId || !customerId) {
-    return <p>Enter tenant and customer ID in the sidebar.</p>;
+    return <div className="empty-state">Enter tenant and customer ID in the sidebar.</div>;
   }
-  if (loading) return <p>Loading…</p>;
-  if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+  if (loading) return <p className="loading">Loading...</p>;
+  if (error) return <p className="error-text">Error: {error}</p>;
 
   return (
     <div>
-      <h1>Credits</h1>
-      <div
-        style={{
-          fontSize: 32,
-          fontWeight: "bold",
-          padding: 24,
-          border: "2px solid #333",
-          borderRadius: 8,
-          display: "inline-block",
-        }}
-      >
-        ${creditBalance != null ? creditBalance.toFixed(2) : "0.00"}
+      <div className="page-header">
+        <h1>Credits</h1>
+        <p className="desc">Prepaid credits are applied before charging your payment method.</p>
       </div>
-      <p style={{ marginTop: 8, color: "#666" }}>
-        Prepaid credits are applied before charging your payment method.
-      </p>
 
-      <div style={{ marginTop: 24, padding: 16, border: "1px solid #ddd", borderRadius: 8, maxWidth: 400 }}>
-        <h3 style={{ marginTop: 0 }}>Add Credits (operator)</h3>
-        <p style={{ fontSize: 14, color: "#666", marginBottom: 12 }}>
+      <div className="stat-card" style={{ display: "inline-block", marginBottom: 24 }}>
+        <div className="stat-value" style={{ fontSize: 36, color: "var(--green)" }}>
+          ${creditBalance != null ? creditBalance.toFixed(2) : "0.00"}
+        </div>
+        <div className="stat-label">Credit Balance</div>
+      </div>
+
+      <div className="card" style={{ maxWidth: 400 }}>
+        <h3>Add Credits (operator)</h3>
+        <p className="desc">
           Add prepaid credits to this customer&apos;s wallet. Operator API key required.
         </p>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <div className="flex items-center gap-2" style={{ flexWrap: "wrap" }}>
           <input
             type="number"
             step="0.01"
@@ -91,13 +86,13 @@ export default function CustomerCredits() {
             placeholder="Amount"
             value={addAmount}
             onChange={(e) => setAddAmount(e.target.value)}
-            style={{ padding: 8, width: 120 }}
+            style={{ width: 140 }}
           />
           <button onClick={handleAddCredits} disabled={adding}>
-            {adding ? "Adding…" : "Add Credits"}
+            {adding ? "Adding..." : "Add Credits"}
           </button>
         </div>
-        {addError && <p style={{ color: "red", fontSize: 14, marginTop: 8 }}>{addError}</p>}
+        {addError && <p className="error-text mt-2" style={{ fontSize: 14 }}>{addError}</p>}
       </div>
     </div>
   );

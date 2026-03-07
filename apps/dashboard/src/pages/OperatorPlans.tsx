@@ -35,51 +35,61 @@ export default function OperatorPlans() {
       .finally(() => setLoading(false));
   }, [apiKey, baseUrl, tenantId]);
 
+  const modelBadge: Record<string, string> = {
+    per_unit: "badge-blue",
+    tiered: "badge-purple",
+    volume: "badge-yellow",
+    flat: "badge-green",
+    prepaid: "badge-green",
+  };
+
   return (
     <div>
-      <h1>Plans</h1>
-      <div style={{ marginBottom: 16 }}>
-        <label>
-          Tenant:{" "}
-          <select
-            value={tenantId}
-            onChange={(e) => setSearchParams({ tenant: e.target.value })}
-            style={{ padding: 8, minWidth: 200 }}
-          >
-            <option value="">Select tenant</option>
-            {tenants.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.slug})
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="page-header">
+        <h1>Plans</h1>
+        <p className="desc">View pricing plans per tenant.</p>
+      </div>
+      <div className="tenant-selector">
+        <label>Tenant</label>
+        <select
+          value={tenantId}
+          onChange={(e) => setSearchParams({ tenant: e.target.value })}
+        >
+          <option value="">Select tenant</option>
+          {tenants.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.name} ({t.slug})
+            </option>
+          ))}
+        </select>
       </div>
       {loading ? (
-        <p>Loading…</p>
+        <p className="loading">Loading...</p>
       ) : error ? (
-        <p style={{ color: "red" }}>Error: {error}</p>
+        <p className="error-text">Error: {error}</p>
       ) : !tenantId ? (
-        <p>Select a tenant to view plans.</p>
+        <div className="empty-state">Select a tenant to view plans.</div>
       ) : plans.length === 0 ? (
-        <p>No plans for this tenant.</p>
+        <div className="empty-state">No plans for this tenant.</div>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0 }}>
+        <div>
           {plans.map((p) => (
-            <li
-              key={p.id}
-              style={{
-                padding: 12,
-                border: "1px solid #eee",
-                marginBottom: 8,
-                borderRadius: 4,
-              }}
-            >
-              <strong>{p.name}</strong> — {p.pricing_model}
-              {p.provider && ` (${p.provider})`} — <code>{p.id}</code>
-            </li>
+            <div key={p.id} className="list-item">
+              <div className="flex items-center gap-2">
+                <strong>{p.name}</strong>
+                <span className={`badge ${modelBadge[p.pricing_model] || "badge-blue"}`}>
+                  {p.pricing_model}
+                </span>
+                {p.provider && (
+                  <span className="badge badge-purple">{p.provider}</span>
+                )}
+              </div>
+              <div style={{ marginTop: 6 }}>
+                <code>{p.id}</code>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

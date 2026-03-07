@@ -31,13 +31,12 @@ export default function CustomerUsage() {
   }, [apiKey, baseUrl, tenantId, customerId]);
 
   if (!tenantId || !customerId) {
-    return <p>Enter tenant and customer ID in the sidebar.</p>;
+    return <div className="empty-state">Enter tenant and customer ID in the sidebar.</div>;
   }
-  if (loading) return <p>Loading…</p>;
-  if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+  if (loading) return <p className="loading">Loading...</p>;
+  if (error) return <p className="error-text">Error: {error}</p>;
   if (!balance) return null;
 
-  // Flatten usage: { meter: number } or { meter: { default: number } }
   const flattenUsage = (u: Record<string, number | Record<string, number>>): Record<string, number> => {
     const out: Record<string, number> = {};
     for (const [k, v] of Object.entries(u)) {
@@ -51,30 +50,27 @@ export default function CustomerUsage() {
 
   return (
     <div>
-      <h1>Usage</h1>
-      <p>
-        Billing cycle: {balance.billing_cycle.start} — {balance.billing_cycle.end}
-      </p>
+      <div className="page-header">
+        <h1>Usage</h1>
+        <p className="desc">
+          Billing cycle: {balance.billing_cycle.start} &mdash; {balance.billing_cycle.end}
+        </p>
+      </div>
       {usageEntries.length === 0 ? (
-        <p>No usage recorded this cycle.</p>
+        <div className="empty-state">No usage recorded this cycle.</div>
       ) : (
         <>
           <UsageChart data={balance.usage} />
-          <ul style={{ marginTop: 16, listStyle: "none", padding: 0 }}>
+          <div className="mt-4">
             {usageEntries.map(([meter, qty]) => (
-              <li
-                key={meter}
-                style={{
-                  padding: 8,
-                  border: "1px solid #eee",
-                  marginBottom: 4,
-                  borderRadius: 4,
-                }}
-              >
-                <strong>{meter}</strong>: {qty}
-              </li>
+              <div key={meter} className="list-item">
+                <div className="flex items-center gap-2">
+                  <strong>{meter}</strong>
+                  <span className="badge badge-blue">{qty.toLocaleString()}</span>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         </>
       )}
     </div>

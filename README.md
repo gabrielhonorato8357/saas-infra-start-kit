@@ -27,6 +27,16 @@
 <br />
 <br />
 
+## Star History
+
+<a href="https://www.star-history.com/?repos=AlameerAshraf%2Ftokentoll&type=timeline&logscale=&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=AlameerAshraf/tokentoll&type=timeline&theme=dark&logscale&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=AlameerAshraf/tokentoll&type=timeline&logscale&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=AlameerAshraf/tokentoll&type=timeline&logscale&legend=top-left" />
+ </picture>
+</a>
+
 **`12 AI Providers`** · **`5 Pricing Models`** · **`30+ API Endpoints`** · **`Python & Node SDKs`**
 
 <br />

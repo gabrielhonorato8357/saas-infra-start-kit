@@ -398,6 +398,9 @@ const { allowed, remaining } =
 | | Method | Path | Auth | Description |
 |:---:|:------:|:-----|:----:|:------------|
 | 📤 | `POST` | `/v1/events` | Tenant | Ingest usage events (single or batch) |
+| 🏢 | `POST` | `/v1/organizations` | Operator | Create an organization and tenant workspace |
+| 🏢 | `GET` | `/v1/organizations` | Any | List visible organizations |
+| 🏢 | `GET` | `/v1/organizations/{id}` | Any | Get organization detail |
 | 🏢 | `POST` | `/v1/tenants` | Operator | Create a tenant |
 | 🏢 | `GET` | `/v1/tenants` | Any | List tenants |
 | 🏢 | `PATCH` | `/v1/tenants/{id}` | Any | Update tenant |
@@ -606,11 +609,11 @@ meterstack/
 │   │   └── src/
 │   │       ├── main.py               ← App entry point & lifespan
 │   │       ├── api/
-│   │       │   ├── routes/           ← 15 route modules
+│   │       │   ├── routes/           ← REST route modules
 │   │       │   ├── middleware/       ← Auth (API key) + Rate limiting
 │   │       │   └── errors.py        ← Standardized error responses
-│   │       ├── models/               ← 12 Beanie ODM document classes
-│   │       ├── services/             ← 7 business logic modules
+│   │       ├── models/               ← Beanie ODM document classes
+│   │       ├── services/             ← Business logic modules
 │   │       ├── adapters/             ← MongoDB, Redis, Stripe, Manual
 │   │       └── config/               ← YAML loaders + JSON schemas
 │   │

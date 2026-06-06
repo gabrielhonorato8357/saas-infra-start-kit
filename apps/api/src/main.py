@@ -23,6 +23,7 @@ from api.routes import (
     entitlements,
     events,
     invoices,
+    organizations,
     plans,
     providers,
     replay,
@@ -83,6 +84,7 @@ app.add_middleware(RateLimitMiddleware, requests_per_minute=rate_limit_rpm)
 app.add_exception_handler(HTTPException, http_exception_handler)
 
 app.include_router(analytics.router, prefix="/v1")
+app.include_router(organizations.router, prefix="/v1")
 app.include_router(tenants.router, prefix="/v1")
 app.include_router(config_plans.router, prefix="/v1")
 app.include_router(config_reload.router, prefix="/v1")

@@ -12,15 +12,23 @@ from models.audit_log import AuditLog
 from models.budget import Budget
 from models.customer import Customer
 from models.invoice import Invoice
+from models.membership import Membership
 from models.meter import Meter
+from models.organization import Organization
 from models.plan import Plan
+from models.role import Role
 from models.tenant import Tenant
 from models.usage_event import UsageEvent
+from models.user import User
 from models.wallet import Wallet
 from models.webhook_endpoint import WebhookEndpoint
 
 DOCUMENT_MODELS = [
     Tenant,
+    Organization,
+    User,
+    Role,
+    Membership,
     APIKey,
     Meter,
     Plan,
@@ -64,6 +72,42 @@ class MongoDBAdapter:
                 [("tenant_id", ASCENDING), ("event_id", ASCENDING)],
                 unique=True,
                 name="uq_usage_events_tenant_event_id",
+            )
+        except OperationFailure as e:
+            if e.code != 85 and "already exists" not in str(e).lower():
+                raise
+        try:
+            await database["organizations"].create_index(
+                [("slug", ASCENDING)],
+                unique=True,
+                name="uq_organizations_slug",
+            )
+        except OperationFailure as e:
+            if e.code != 85 and "already exists" not in str(e).lower():
+                raise
+        try:
+            await database["roles"].create_index(
+                [("organization_id", ASCENDING), ("name", ASCENDING)],
+                unique=True,
+                name="uq_roles_organization_name",
+            )
+        except OperationFailure as e:
+            if e.code != 85 and "already exists" not in str(e).lower():
+                raise
+        try:
+            await database["memberships"].create_index(
+                [("organization_id", ASCENDING), ("user_id", ASCENDING)],
+                unique=True,
+                name="uq_memberships_organization_user",
+            )
+        except OperationFailure as e:
+            if e.code != 85 and "already exists" not in str(e).lower():
+                raise
+        try:
+            await database["users"].create_index(
+                [("email", ASCENDING)],
+                unique=True,
+                name="uq_users_email",
             )
         except OperationFailure as e:
             if e.code != 85 and "already exists" not in str(e).lower():

@@ -211,24 +211,35 @@ TokenToll ships with pre-configured cost tables for **12 providers** and **100+ 
 ## 🚀 Quick Start
 
 > [!NOTE]
-> You need Docker & Docker Compose. Stripe is optional — without it, TokenToll runs in manual invoicing mode.
+> You need Docker and Docker Compose. Stripe is optional; without it, TokenToll runs in manual invoicing mode.
 
-### Step 1 — Start the stack
+### Step 1 — Configure environment
 
 ```bash
 git clone https://github.com/AlameerAshraf/tokentoll.git
 cd tokentoll
+cp .env.example .env
+```
+
+For local bootstrap, leave `OPERATOR_API_KEY` blank. Set it when you want tenant creation and operator endpoints protected by a shared operator key.
+
+### Step 2 — Start the stack
+
+```bash
 docker compose -f docker/docker-compose.yml up -d
 ```
 
-### Step 2 — Verify it's running
+### Step 3 — Verify it's running
 
 ```bash
-curl http://localhost:8000/health | jq
-# ✅ {"status": "ok", "database": "ok"}
+curl http://localhost:8000/live | jq
+# {"status": "ok"}
+
+curl http://localhost:8000/ready | jq
+# {"status": "ok", "checks": {"database": true, "redis": true}}
 ```
 
-### Step 3 — Create a tenant (your SaaS company)
+### Step 4 — Create a tenant (your SaaS company)
 
 ```bash
 
@@ -237,16 +248,17 @@ curl -s -X POST http://localhost:8000/v1/tenants \
   -d '{"name": "My SaaS", "slug": "my-saas"}' | jq
 ```
 
-### Step 4 — Generate an API key
+### Step 5 — Generate an API key
 
 ```bash
 curl -s -X POST http://localhost:8000/v1/tenants/{tenant_id}/api-keys \
+  -H "Content-Type: application/json" \
   -d '{"name": "production"}' | jq
 
 # ⚠️ Save the "key" field — shown only once!
 ```
 
-### Step 5 — Create a customer & send usage
+### Step 6 — Create a customer & send usage
 
 ```bash
 # Create customer on the "default" plan
@@ -270,15 +282,25 @@ curl -s -X POST http://localhost:8000/v1/events \
 # ✅ {"accepted": 1, "rejected": 0, "errors": []}
 ```
 
-### Step 6 — Check the balance
+### Step 7 — Check the balance
 
 ```bash
 curl -s http://localhost:8000/v1/tenants/{tenant_id}/customers/{customer_id}/balance \
   -H "Authorization: Bearer tt_your_key" | jq
 ```
 
-> [!TIP]
-> For the full 14-phase walkthrough covering **every** feature with `curl`, see **[docs/full-scenario-guide.md](docs/full-scenario-guide.md)**.
+### Run the API directly
+
+```bash
+docker compose -f docker/docker-compose.yml up -d mongodb redis
+cd apps/api
+MONGODB_URI=mongodb://localhost:27018/tokentoll \
+REDIS_URL=redis://localhost:6379/0 \
+CONFIG_PATH=../../config \
+uv run uvicorn main:app --reload
+```
+
+The API will be available at `http://localhost:8000`, with Swagger UI at `http://localhost:8000/docs`.
 
 <br />
 
@@ -531,17 +553,20 @@ tests/
 ### Run Tests
 
 ```bash
-# Start dependencies
-docker compose -f docker/docker-compose.yml up -d mongodb redis
+# Basic API tests that do not require external services
+cd apps/api && uv run --extra dev pytest -m "not integration" -q
+cd ../..
 
-# API integration tests
-cd apps/api && uv run pytest -v
+# Integration tests require MongoDB and Redis
+docker compose -f docker/docker-compose.yml up -d mongodb redis
+cd apps/api && uv run --extra dev pytest -v
+cd ../..
 
 # Node SDK tests
-cd packages/sdk-node && npm test
+npm --prefix packages/sdk-node test
 
-# Lint
-cd apps/api && ruff check .
+# Foundation lint check
+cd apps/api && uv run --extra dev ruff check src/main.py src/adapters/mongodb.py tests/test_health.py
 ```
 
 <br />
@@ -573,6 +598,7 @@ docker compose -f docker/docker-compose.yml up -d
 | Variable | Default | Description |
 |:---------|:--------|:------------|
 | `MONGODB_URI` | `mongodb://localhost:27017/tokentoll` | MongoDB connection |
+| `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | `5000` | MongoDB startup/connect timeout |
 | `REDIS_URL` | `redis://localhost:6379/0` | Redis connection |
 | `STRIPE_SECRET_KEY` | *(none)* | Stripe key — omit for manual invoicing |
 | `OPERATOR_API_KEY` | *(none)* | Super-admin key — omit for open bootstrap |

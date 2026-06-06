@@ -3,6 +3,8 @@ services:
     image: mongo:7
     ports:
       - "27018:27017"  # 27018 on host to avoid conflict with local MongoDB on 27017
+    volumes:
+      - mongodb_data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
@@ -26,9 +28,14 @@ services:
     ports:
       - "8000:8000"
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/tokentoll
-      REDIS_URL: redis://redis:6379/0
-      CONFIG_PATH: /app/config
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CONFIG_PATH: ${CONFIG_PATH:-/app/config}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      OPERATOR_API_KEY: ${OPERATOR_API_KEY:-}
+      RATE_LIMIT_REQUESTS_PER_MINUTE: ${RATE_LIMIT_REQUESTS_PER_MINUTE:-1000}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -37,7 +44,7 @@ services:
     volumes:
       - ../config:/app/config
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -48,9 +55,12 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.workers
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/tokentoll
-      REDIS_URL: redis://redis:6379/0
-      CONFIG_PATH: /app/config
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CONFIG_PATH: ${CONFIG_PATH:-/app/config}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -70,9 +80,12 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.workers
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/tokentoll
-      REDIS_URL: redis://redis:6379/0
-      CONFIG_PATH: /app/config
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CONFIG_PATH: ${CONFIG_PATH:-/app/config}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       WEBHOOK_WORKER: "1"
     depends_on:
       mongodb:
@@ -103,12 +116,14 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.workers
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/tokentoll
-      REDIS_URL: redis://redis:6379/0
-      CONFIG_PATH: /app/config
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CONFIG_PATH: ${CONFIG_PATH:-/app/config}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
       INVOICE_WORKER: "1"
-      INVOICE_INTERVAL_MIN: "60"
-      # STRIPE_SECRET_KEY: set for Stripe sync; omit for manual/self-hosted
+      INVOICE_INTERVAL_MIN: ${INVOICE_INTERVAL_MIN:-60}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
     depends_on:
       mongodb:
         condition: service_healthy

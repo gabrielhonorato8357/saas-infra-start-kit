@@ -6,11 +6,12 @@ from urllib.parse import urlparse
 
 import redis.asyncio as redis
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 
 from adapters.mongodb import MongoDBAdapter
 from adapters.redis_queue import RedisQueueAdapter
-from api.middleware.rate_limit import RateLimitMiddleware
 from api.errors import http_exception_handler
+from api.middleware.rate_limit import RateLimitMiddleware
 from api.routes import (
     analytics,
     api_keys,
@@ -19,8 +20,8 @@ from api.routes import (
     config_plans,
     config_reload,
     customers,
-    events,
     entitlements,
+    events,
     invoices,
     plans,
     providers,
@@ -33,6 +34,21 @@ from utils.logging import setup_logging
 setup_logging(os.getenv("LOG_LEVEL", "INFO"))
 
 _db: MongoDBAdapter | None = None
+
+
+async def _dependency_status(app: FastAPI) -> dict[str, bool]:
+    """Return readiness status for external dependencies."""
+    database_ok = bool(_db and await _db.health_check())
+
+    redis_ok = False
+    redis_client = getattr(app.state, "redis", None)
+    if redis_client:
+        try:
+            redis_ok = bool(await redis_client.ping())
+        except Exception:
+            redis_ok = False
+
+    return {"database": database_ok, "redis": redis_ok}
 
 
 @asynccontextmanager
@@ -85,7 +101,22 @@ app.include_router(webhooks.router, prefix="/v1")
 
 @app.get("/health")
 async def health():
-    """Health check endpoint."""
-    if _db and await _db.health_check():
-        return {"status": "ok"}
-    return {"status": "degraded", "database": "unreachable"}
+    """Compatibility health check endpoint."""
+    checks = await _dependency_status(app)
+    status = "ok" if all(checks.values()) else "degraded"
+    return {"status": status, "checks": checks}
+
+
+@app.get("/live")
+async def live():
+    """Liveness probe: the process is running and can serve requests."""
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+async def ready():
+    """Readiness probe: dependencies needed to serve traffic are reachable."""
+    checks = await _dependency_status(app)
+    status = "ok" if all(checks.values()) else "degraded"
+    response_code = 200 if status == "ok" else 503
+    return JSONResponse(status_code=response_code, content={"status": status, "checks": checks})

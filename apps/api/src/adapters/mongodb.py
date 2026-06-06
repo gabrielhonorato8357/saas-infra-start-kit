@@ -1,22 +1,23 @@
 """MongoDB database adapter implementation."""
 
-from pymongo import ASCENDING, AsyncMongoClient
-from pymongo.errors import OperationFailure
+import os
 
 from beanie import init_beanie
+from pymongo import ASCENDING, AsyncMongoClient
+from pymongo.errors import OperationFailure
 
 from models.alert import Alert
 from models.api_key import APIKey
 from models.audit_log import AuditLog
 from models.budget import Budget
 from models.customer import Customer
+from models.invoice import Invoice
 from models.meter import Meter
 from models.plan import Plan
 from models.tenant import Tenant
 from models.usage_event import UsageEvent
 from models.wallet import Wallet
 from models.webhook_endpoint import WebhookEndpoint
-from models.invoice import Invoice
 
 DOCUMENT_MODELS = [
     Tenant,
@@ -44,7 +45,8 @@ class MongoDBAdapter:
 
     async def init(self) -> None:
         """Initialize Beanie with PyMongo async client."""
-        self._client = AsyncMongoClient(self._uri)
+        timeout_ms = int(os.getenv("MONGODB_SERVER_SELECTION_TIMEOUT_MS", "5000"))
+        self._client = AsyncMongoClient(self._uri, serverSelectionTimeoutMS=timeout_ms)
         database = self._client[self._db_name]
         await init_beanie(database=database, document_models=DOCUMENT_MODELS)
         # Create compound unique index for customers (avoids Beanie index parsing issues)

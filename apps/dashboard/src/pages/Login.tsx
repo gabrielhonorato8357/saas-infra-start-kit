@@ -20,8 +20,8 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="brand">
-          <div className="logo">&#128062;</div>
-          <h1>TokenToll</h1>
+          <div className="logo">MS</div>
+          <h1>MeterStack</h1>
           <p>Enter your API key to access the dashboard.</p>
         </div>
         <form onSubmit={handleSubmit}>
@@ -42,7 +42,7 @@ export default function Login() {
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder="tt_your_api_key"
+              placeholder="ms_your_api_key"
             />
           </div>
           <button type="submit" style={{ width: "100%", marginTop: 8 }}>

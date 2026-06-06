@@ -41,13 +41,13 @@ class StripeAdapter(PaymentAdapter):
         def _do():
             stripe = self._client()
             meta = metadata or {}
-            meta["tokentoll_customer_id"] = customer_id
-            meta["tokentoll_tenant_id"] = tenant_id
+            meta["meterstack_customer_id"] = customer_id
+            meta["meterstack_tenant_id"] = tenant_id
 
             # Search by metadata for existing
             existing = stripe.Customer.list(limit=100)
             for c in existing.auto_paging_iter():
-                if c.get("metadata", {}).get("tokentoll_customer_id") == customer_id:
+                if c.get("metadata", {}).get("meterstack_customer_id") == customer_id:
                     return c["id"]
 
             cust = stripe.Customer.create(
@@ -76,7 +76,7 @@ class StripeAdapter(PaymentAdapter):
         def _do():
             stripe = self._client()
             meta = metadata or {}
-            meta["tokentoll_customer_id"] = customer_id
+            meta["meterstack_customer_id"] = customer_id
             meta["period_start"] = period_start
             meta["period_end"] = period_end
 

@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "tokentoll-sdk"
+name = "meterstack-sdk"
 version = "0.1.0"
-description = "TokenToll Python SDK — emit usage, check balance and entitlements"
+description = "MeterStack Python SDK — emit usage, check balance and entitlements"
 requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.26.0",
@@ -21,4 +21,4 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/tokentoll"]
+packages = ["src/meterstack"]

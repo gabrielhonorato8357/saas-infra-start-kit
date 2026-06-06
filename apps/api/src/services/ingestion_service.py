@@ -13,7 +13,7 @@ from services.audit_service import (
     log_ingestion_rejected,
 )
 
-STREAM_USAGE_EVENTS = "tokentoll:usage_events"
+STREAM_USAGE_EVENTS = "meterstack:usage_events"
 
 
 async def ingest_events(
@@ -59,7 +59,11 @@ async def ingest_events(
             continue
 
         try:
-            ts = datetime.fromisoformat(timestamp.replace("Z", "+00:00")) if isinstance(timestamp, str) else timestamp
+            ts = (
+                datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+                if isinstance(timestamp, str)
+                else timestamp
+            )
         except Exception:
             rejected += 1
             errors.append({"event_id": event_id, "reason": "invalid_timestamp"})

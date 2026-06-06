@@ -38,7 +38,7 @@ DOCUMENT_MODELS = [
 class MongoDBAdapter:
     """MongoDB implementation using Beanie ODM."""
 
-    def __init__(self, uri: str, db_name: str = "tokentoll"):
+    def __init__(self, uri: str, db_name: str = "meterstack"):
         self._uri = uri
         self._db_name = db_name
         self._client: AsyncMongoClient | None = None

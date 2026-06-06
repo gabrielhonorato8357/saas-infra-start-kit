@@ -22,7 +22,7 @@ from pymongo import AsyncMongoClient
 from models.alert import Alert
 from models.webhook_endpoint import WebhookEndpoint
 
-STREAM = "tokentoll:webhook_events"
+STREAM = "meterstack:webhook_events"
 BATCH_SIZE = 100
 BLOCK_MS = 5000
 TIMEOUT_S = 30
@@ -136,14 +136,14 @@ async def process_webhook_event(msg_id: str, data: dict) -> bool:
 
 async def run_webhook_worker():
     """Main worker loop: XREAD from webhook stream, deliver, ack."""
-    mongo_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/tokentoll")
+    mongo_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/meterstack")
     redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
     from urllib.parse import urlparse
 
     client = AsyncMongoClient(mongo_uri)
     parsed = urlparse(mongo_uri)
-    db_name = (parsed.path or "/tokentoll").strip("/") or "tokentoll"
+    db_name = (parsed.path or "/meterstack").strip("/") or "meterstack"
     # Use client[db_name] — do NOT use get_default_database() or client[...]; AsyncDatabase has no bool()
     db = client[db_name]
     await init_beanie(

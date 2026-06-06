@@ -20,7 +20,7 @@ _project_root = Path(__file__).resolve().parent.parent.parent.parent
 @pytest.fixture(scope="session")
 def test_env():
     """Set test environment variables before importing app."""
-    os.environ.setdefault("MONGODB_URI", "mongodb://localhost:27018/tokentoll_test")
+    os.environ.setdefault("MONGODB_URI", "mongodb://localhost:27018/meterstack_test")
     os.environ.setdefault("REDIS_URL", "redis://localhost:6379/1")
     os.environ.setdefault("CONFIG_PATH", str(_project_root / "config"))
 
@@ -49,7 +49,7 @@ async def drain_queue(app):
     import redis.asyncio as redis
     from workers.ingestion_worker import BATCH_SIZE, process_event
 
-    stream = "tokentoll:usage_events"
+    stream = "meterstack:usage_events"
     redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/1")
 
     async def _drain(max_iters: int = 10) -> int:

@@ -2,7 +2,7 @@
 
 import hashlib
 import secrets
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from models.api_key import APIKey
@@ -15,7 +15,7 @@ def hash_key(plain: str) -> str:
 
 def generate_key() -> str:
     """Generate a new API key (shown only once)."""
-    return f"tt_{secrets.token_urlsafe(32)}"
+    return f"ms_{secrets.token_urlsafe(32)}"
 
 
 async def create_api_key(
@@ -55,8 +55,6 @@ async def revoke_api_key(tenant_id: str, key_id: str) -> bool:
 async def lookup_by_hash(key_hash: str) -> APIKey | None:
     """Look up API key by hash. Returns APIKey if found and not expired."""
     key = await APIKey.find_one(APIKey.key_hash == key_hash)
-    if key and (
-        key.expires_at is None or key.expires_at > datetime.now(timezone.utc)
-    ):
+    if key and (key.expires_at is None or key.expires_at > datetime.now(UTC)):
         return key
     return None

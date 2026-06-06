@@ -1,11 +1,11 @@
 /**
- * TokenToll Playground Server
+ * MeterStack Playground Server
  *
  * A lightweight Express proxy that serves the playground UI and forwards
- * API calls to the TokenToll API, keeping the operator key server-side only.
+ * API calls to the MeterStack API, keeping the operator key server-side only.
  *
  * Usage:
- *   TOKENTOLL_URL=http://localhost:8000 OPERATOR_API_KEY=your-key node server.js
+ *   METERSTACK_URL=http://localhost:8000 OPERATOR_API_KEY=your-key node server.js
  */
 
 const express = require("express");
@@ -16,19 +16,19 @@ const { URL } = require("url");
 
 const app = express();
 const PORT = process.env.PORT || 3333;
-const TOKENTOLL_URL = (
-  process.env.TOKENTOLL_URL || "http://localhost:8000"
+const METERSTACK_URL = (
+  process.env.METERSTACK_URL || "http://localhost:8000"
 ).replace(/\/$/, "");
 const OPERATOR_API_KEY = process.env.OPERATOR_API_KEY || "";
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-// ── Proxy all /api/* requests to TokenToll ──────────────────────────────────
+// ── Proxy all /api/* requests to MeterStack ──────────────────────────────────
 
 app.all("/api/*", async (req, res) => {
   const targetPath = req.originalUrl.replace(/^\/api/, "");
-  const targetUrl = `${TOKENTOLL_URL}${targetPath}`;
+  const targetUrl = `${METERSTACK_URL}${targetPath}`;
 
   // Use whichever auth the client provides; fall back to operator key
   const authHeader =
@@ -61,7 +61,7 @@ app.all("/api/*", async (req, res) => {
 
   proxyReq.on("error", (err) => {
     console.error("Proxy error:", err.message);
-    res.status(502).json({ error: { message: "Cannot reach TokenToll API" } });
+    res.status(502).json({ error: { message: "Cannot reach MeterStack API" } });
   });
 
   if (req.body && Object.keys(req.body).length > 0) {
@@ -78,8 +78,8 @@ app.get("*", (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`\n  🐾 TokenToll Playground running at http://localhost:${PORT}`);
-  console.log(`  ↳ Proxying to TokenToll API at ${TOKENTOLL_URL}`);
+  console.log(`\n  MeterStack Playground running at http://localhost:${PORT}`);
+  console.log(`  ↳ Proxying to MeterStack API at ${METERSTACK_URL}`);
   if (OPERATOR_API_KEY) {
     console.log(`  ↳ Operator key configured (server-side)\n`);
   } else {

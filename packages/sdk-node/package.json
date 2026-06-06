@@ -1,7 +1,7 @@
 {
-  "name": "@tokentoll/sdk-node",
+  "name": "@meterstack/sdk-node",
   "version": "0.1.0",
-  "description": "TokenToll Node.js SDK — emit usage, check balance and entitlements",
+  "description": "MeterStack Node.js SDK — emit usage, check balance and entitlements",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -10,7 +10,7 @@
     "test:integration": "jest --testPathPattern=integration",
     "prepublishOnly": "npm run build"
   },
-  "keywords": ["tokentoll", "billing", "usage", "metering"],
+  "keywords": ["meterstack", "billing", "usage", "metering"],
   "author": "",
   "license": "MIT",
   "devDependencies": {

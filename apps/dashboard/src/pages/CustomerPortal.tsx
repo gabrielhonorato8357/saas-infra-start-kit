@@ -11,8 +11,8 @@ export default function CustomerPortal() {
     <div className="dashboard-layout">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <span className="logo">&#128062;</span>
-          <h2>TokenToll</h2>
+          <span className="logo">MS</span>
+          <h2>MeterStack</h2>
         </div>
         <div className="sidebar-section">Customer Portal</div>
         <div style={{ padding: "0 12px", marginBottom: 12 }}>

@@ -38,8 +38,8 @@ from services.entitlement_service import (
 )
 from services.pricing_service import calculate_cost, calculate_cost_from_usage_balance
 
-STREAM = "tokentoll:usage_events"
-WEBHOOK_STREAM = "tokentoll:webhook_events"
+STREAM = "meterstack:usage_events"
+WEBHOOK_STREAM = "meterstack:webhook_events"
 BATCH_SIZE = 100
 BLOCK_MS = 5000
 
@@ -403,12 +403,12 @@ async def process_event(msg_id: str, data: dict, redis_client) -> None:
 
 async def run_ingestion_worker():
     """Main worker loop: XREAD from stream, process messages."""
-    mongo_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/tokentoll")
+    mongo_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/meterstack")
     redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
     client = AsyncMongoClient(mongo_uri)
     parsed = urlparse(mongo_uri)
-    db_name = (parsed.path or "/tokentoll").strip("/") or "tokentoll"
+    db_name = (parsed.path or "/meterstack").strip("/") or "meterstack"
     db = client[db_name]
     await init_beanie(
         database=db,

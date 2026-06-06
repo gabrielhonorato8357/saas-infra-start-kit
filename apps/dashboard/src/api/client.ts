@@ -1,4 +1,4 @@
-/** API client for TokenToll backend. */
+/** API client for MeterStack backend. */
 
 const getHeaders = (apiKey: string): HeadersInit => ({
   "Content-Type": "application/json",

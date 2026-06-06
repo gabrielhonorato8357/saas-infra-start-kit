@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "tokentoll-api"
+name = "meterstack-api"
 version = "0.1.0"
-description = "TokenToll API — Usage-based billing engine"
+description = "MeterStack API — Usage-based billing engine"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.109.0",

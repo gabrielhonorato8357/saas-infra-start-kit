@@ -1,20 +1,20 @@
-# TokenToll Agent Instructions
+# MeterStack Agent Instructions
 
-You are a coding agent. When the user asks you to add TokenToll integration to their codebase, follow these instructions. Add integrations entirely in user/application code using HTTP requests (curl patterns below). Do not modify TokenToll itself.
+You are a coding agent. When the user asks you to add MeterStack integration to their codebase, follow these instructions. Add integrations entirely in user/application code using HTTP requests (curl patterns below). Do not modify MeterStack itself.
 
 ---
 
 ## Your Task
 
-Add TokenToll usage-based billing to the user's app. TokenToll meters token/usage events, enforces quotas, and generates invoices. Your app reports usage to the TokenToll API; costs and limits are handled server-side. Use curl-equivalent HTTP calls in the user's language (fetch, requests, etc.).
+Add MeterStack usage-based billing to the user's app. MeterStack meters token/usage events, enforces quotas, and generates invoices. Your app reports usage to the MeterStack API; costs and limits are handled server-side. Use curl-equivalent HTTP calls in the user's language (fetch, requests, etc.).
 
 ---
 
 ## Environment Variables
 
-- `TOKENTOLL_API_KEY` — required
-- `TOKENTOLL_BASE_URL` — default http://localhost:8000
-- `TOKENTOLL_TENANT_ID` — required for balance, entitlement, customers
+- `METERSTACK_API_KEY` — required
+- `METERSTACK_BASE_URL` — default http://localhost:8000
+- `METERSTACK_TENANT_ID` — required for balance, entitlement, customers
 
 ---
 
@@ -23,15 +23,15 @@ Add TokenToll usage-based billing to the user's app. TokenToll meters token/usag
 1. **Emit usage events** after each LLM/AI call.
 2. **Check entitlements** before serving requests when quotas should be enforced.
 3. **Create customers** on signup if the app has user registration.
-4. **Pass** `provider` and `model` in events so TokenToll computes costs from built-in pricing.
+4. **Pass** `provider` and `model` in events so MeterStack computes costs from built-in pricing.
 
 ---
 
 ## Emit Usage (After LLM Call)
 
 ```bash
-curl -s -X POST "$TOKENTOLL_BASE_URL/v1/events" \
-  -H "Authorization: Bearer $TOKENTOLL_API_KEY" \
+curl -s -X POST "$METERSTACK_BASE_URL/v1/events" \
+  -H "Authorization: Bearer $METERSTACK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "event_id": "evt_unique_per_request",
@@ -51,8 +51,8 @@ Response: `202` — `{ "accepted": 1, "rejected": 0, "errors": [] }`. `event_id`
 ## Check Entitlement (Before Serving)
 
 ```bash
-curl -s -X POST "$TOKENTOLL_BASE_URL/v1/tenants/$TOKENTOLL_TENANT_ID/customers/user_123/check-entitlement" \
-  -H "Authorization: Bearer $TOKENTOLL_API_KEY" \
+curl -s -X POST "$METERSTACK_BASE_URL/v1/tenants/$METERSTACK_TENANT_ID/customers/user_123/check-entitlement" \
+  -H "Authorization: Bearer $METERSTACK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"meter_name": "token_count", "quantity": 5000}'
 ```
@@ -64,8 +64,8 @@ Response: `{ "allowed": true, "remaining": 995000 }` or `{ "allowed": false, "re
 ## Get Balance
 
 ```bash
-curl -s "$TOKENTOLL_BASE_URL/v1/tenants/$TOKENTOLL_TENANT_ID/customers/user_123/balance" \
-  -H "Authorization: Bearer $TOKENTOLL_API_KEY"
+curl -s "$METERSTACK_BASE_URL/v1/tenants/$METERSTACK_TENANT_ID/customers/user_123/balance" \
+  -H "Authorization: Bearer $METERSTACK_API_KEY"
 ```
 
 Response: `{ "customer_id", "credit_balance", "usage": {...}, "billing_cycle": {...}, "estimated_cost" }`
@@ -75,8 +75,8 @@ Response: `{ "customer_id", "credit_balance", "usage": {...}, "billing_cycle": {
 ## Create Customer (On Signup)
 
 ```bash
-curl -s -X POST "$TOKENTOLL_BASE_URL/v1/tenants/$TOKENTOLL_TENANT_ID/customers" \
-  -H "Authorization: Bearer $TOKENTOLL_API_KEY" \
+curl -s -X POST "$METERSTACK_BASE_URL/v1/tenants/$METERSTACK_TENANT_ID/customers" \
+  -H "Authorization: Bearer $METERSTACK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "external_id": "user_123",
@@ -93,8 +93,8 @@ Use `external_id` as `customer_id` in emit, balance, and entitlement calls.
 ## Batch Events
 
 ```bash
-curl -s -X POST "$TOKENTOLL_BASE_URL/v1/events" \
-  -H "Authorization: Bearer $TOKENTOLL_API_KEY" \
+curl -s -X POST "$METERSTACK_BASE_URL/v1/events" \
+  -H "Authorization: Bearer $METERSTACK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "events": [

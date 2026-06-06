@@ -1,5 +1,5 @@
 """
-TokenToll Python SDK — emit usage, get balance, check entitlements.
+MeterStack Python SDK — emit usage, get balance, check entitlements.
 FR-025, FR-026, FR-027: 3-line emit, sensible defaults.
 """
 
@@ -11,8 +11,8 @@ from typing import Any
 import httpx
 
 
-class TokenToll:
-    """Client for TokenToll usage-based billing API."""
+class MeterStack:
+    """Client for MeterStack usage-based billing API."""
 
     def __init__(
         self,
@@ -21,9 +21,9 @@ class TokenToll:
         base_url: str | None = None,
         tenant_id: str | None = None,
     ):
-        self.api_key = api_key or os.environ.get("TOKENTOLL_API_KEY") or ""
-        self.base_url = (base_url or os.environ.get("TOKENTOLL_BASE_URL") or "http://localhost:8000").rstrip("/")
-        self.tenant_id = tenant_id or os.environ.get("TOKENTOLL_TENANT_ID")
+        self.api_key = api_key or os.environ.get("METERSTACK_API_KEY") or ""
+        self.base_url = (base_url or os.environ.get("METERSTACK_BASE_URL") or "http://localhost:8000").rstrip("/")
+        self.tenant_id = tenant_id or os.environ.get("METERSTACK_TENANT_ID")
 
     def emit(
         self,
@@ -36,7 +36,7 @@ class TokenToll:
         Emit a usage event. Idempotent via generated event_id.
 
         Example:
-            client = TokenToll(api_key=os.environ["TOKENTOLL_API_KEY"])
+            client = MeterStack(api_key=os.environ["METERSTACK_API_KEY"])
             client.emit("cust_xxx", "token_count", 1500)
         """
         from datetime import datetime, timezone

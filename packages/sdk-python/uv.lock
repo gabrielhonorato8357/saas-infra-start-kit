@@ -132,7 +132,7 @@ wheels = [
 ]
 
 [[package]]
-name = "tokentoll-sdk"
+name = "meterstack-sdk"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

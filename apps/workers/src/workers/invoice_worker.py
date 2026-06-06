@@ -27,7 +27,7 @@ from services.pricing_service import (
     compute_invoice_line_items,
 )
 
-WEBHOOK_STREAM = "tokentoll:webhook_events"
+WEBHOOK_STREAM = "meterstack:webhook_events"
 MAX_SYNC_RETRIES = 3
 
 
@@ -149,7 +149,7 @@ async def process_customer_invoice(
                     for li in line_items
                 ]
                 or [{"amount": 0, "description": "Usage"}],
-                metadata={"tokentoll_invoice_id": invoice.id},
+                metadata={"meterstack_invoice_id": invoice.id},
             )
             invoice.provider_invoice_id = result.get("invoice_id")
             invoice.status = InvoiceStatus.SYNCED
@@ -226,7 +226,7 @@ async def run_invoice_cycle(redis_client, payment_adapter) -> None:
 
 async def run_invoice_worker():
     """Main worker loop: run invoice cycle periodically (e.g. hourly)."""
-    mongo_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/tokentoll")
+    mongo_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/meterstack")
     redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     interval_min = int(os.getenv("INVOICE_INTERVAL_MIN", "60"))
 
@@ -234,7 +234,7 @@ async def run_invoice_worker():
 
     client = AsyncMongoClient(mongo_uri)
     parsed = urlparse(mongo_uri)
-    db_name = (parsed.path or "/tokentoll").strip("/") or "tokentoll"
+    db_name = (parsed.path or "/meterstack").strip("/") or "meterstack"
     db = client[db_name]
     await init_beanie(
         database=db,

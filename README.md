@@ -3,7 +3,7 @@
 
 <br />
 
-<img src="https://img.shields.io/badge/🐾_TokenToll-Usage_Based_Billing-FF6B35?style=for-the-badge&labelColor=1a1a2e" alt="TokenToll" />
+<h1>MeterStack</h1>
 
 <br />
 <br />
@@ -24,19 +24,6 @@
 <a href="https://stripe.com/"><img src="https://img.shields.io/badge/Stripe-Integrated-635BFF?style=flat-square&logo=stripe&logoColor=white" alt="Stripe" /></a>
 <a href="http://makeapullrequest.com"><img src="https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square" alt="PRs Welcome" /></a>
 
-<br />
-<br />
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=AlameerAshraf%2Ftokentoll&type=timeline&logscale=&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=AlameerAshraf/tokentoll&type=timeline&theme=dark&logscale&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=AlameerAshraf/tokentoll&type=timeline&logscale&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=AlameerAshraf/tokentoll&type=timeline&logscale&legend=top-left" />
- </picture>
-</a>
-
 **`12 AI Providers`** · **`5 Pricing Models`** · **`30+ API Endpoints`** · **`Python & Node SDKs`**
 
 <br />
@@ -51,16 +38,16 @@
 
 <br />
 
-## 🐾 What is TokenToll?
+## What is MeterStack?
 
 > **The problem:** You're building a SaaS on top of LLMs. You need to track usage per customer, enforce quotas, support free tiers and prepaid credits, and generate invoices. Building all that from scratch takes weeks.
 
-> **The solution:** TokenToll gives you a single API to handle all of it. Ingest usage events, define pricing in YAML, and let TokenToll compute costs, enforce limits, generate invoices, and sync to Stripe — or run fully self-hosted.
+> **The solution:** MeterStack gives you a single API to handle all of it. Ingest usage events, define pricing in YAML, and let MeterStack compute costs, enforce limits, generate invoices, and sync to Stripe — or run fully self-hosted.
 
 ```
   ┌──────────────┐          ┌──────────────┐          ┌──────────────┐
   │              │  report  │              │  invoice │              │
-  │   Your App   │────────▶ │  TokenToll   │────────▶ │   Customer   │
+  │   Your App   │────────▶ │  MeterStack  │────────▶ │   Customer   │
   │  calls LLM   │  tokens  │   API        │  auto    │   gets bill  │
   │              │          │              │          │              │
   └──────────────┘          └──────────────┘          └──────────────┘
@@ -142,7 +129,7 @@
 
 ## 🤖 Built-in AI Provider Pricing
 
-TokenToll ships with pre-configured cost tables for **12 providers** and **100+ models**. Pass `provider` and `model` with your events — costs are calculated automatically.
+MeterStack ships with pre-configured cost tables for **12 providers** and **100+ models**. Pass `provider` and `model` with your events — costs are calculated automatically.
 
 <table>
 <tr>
@@ -175,7 +162,7 @@ TokenToll ships with pre-configured cost tables for **12 providers** and **100+ 
 ```
   ┌─────────────────┐         ┌──────────────────┐         ┌───────────────┐
   │                 │         │                  │         │               │
-  │    Your App     │────────▶│   TokenToll API  │────────▶│   MongoDB     │
+  │    Your App     │────────▶│   MeterStack API  │────────▶│   MongoDB     │
   │  (SDK / HTTP)   │         │   (FastAPI)      │         │               │
   │                 │         │                  │         └───────────────┘
   └─────────────────┘         └────────┬─────────┘
@@ -211,13 +198,13 @@ TokenToll ships with pre-configured cost tables for **12 providers** and **100+ 
 ## 🚀 Quick Start
 
 > [!NOTE]
-> You need Docker and Docker Compose. Stripe is optional; without it, TokenToll runs in manual invoicing mode.
+> You need Docker and Docker Compose. Stripe is optional; without it, MeterStack runs in manual invoicing mode.
 
 ### Step 1 — Configure environment
 
 ```bash
-git clone https://github.com/AlameerAshraf/tokentoll.git
-cd tokentoll
+git clone https://github.com/your-org/meterstack.git
+cd meterstack
 cp .env.example .env
 ```
 
@@ -263,13 +250,13 @@ curl -s -X POST http://localhost:8000/v1/tenants/{tenant_id}/api-keys \
 ```bash
 # Create customer on the "default" plan
 curl -s -X POST http://localhost:8000/v1/tenants/{tenant_id}/customers \
-  -H "Authorization: Bearer tt_your_key" \
+  -H "Authorization: Bearer ms_your_key" \
   -H "Content-Type: application/json" \
   -d '{"external_id": "user_123", "plan_id": "default", "name": "Alice"}' | jq
 
 # Report usage
 curl -s -X POST http://localhost:8000/v1/events \
-  -H "Authorization: Bearer tt_your_key" \
+  -H "Authorization: Bearer ms_your_key" \
   -H "Content-Type: application/json" \
   -d '{
     "event_id": "evt_001",
@@ -286,7 +273,7 @@ curl -s -X POST http://localhost:8000/v1/events \
 
 ```bash
 curl -s http://localhost:8000/v1/tenants/{tenant_id}/customers/{customer_id}/balance \
-  -H "Authorization: Bearer tt_your_key" | jq
+  -H "Authorization: Bearer ms_your_key" | jq
 ```
 
 ### Run the API directly
@@ -294,7 +281,7 @@ curl -s http://localhost:8000/v1/tenants/{tenant_id}/customers/{customer_id}/bal
 ```bash
 docker compose -f docker/docker-compose.yml up -d mongodb redis
 cd apps/api
-MONGODB_URI=mongodb://localhost:27018/tokentoll \
+MONGODB_URI=mongodb://localhost:27018/meterstack \
 REDIS_URL=redis://localhost:6379/0 \
 CONFIG_PATH=../../config \
 uv run uvicorn main:app --reload
@@ -306,7 +293,7 @@ The API will be available at `http://localhost:8000`, with Swagger UI at `http:/
 
 ## 📦 SDKs
 
-The SDKs are **not published** to package registries. Build and use them locally from your macine or PUBLISH THEM IF YOU WANT 👍🏻 🐾.
+The SDKs are **not published** to package registries. Build and use them locally from your machine or publish them under your own organization.
 
 ### Build & install locally
 
@@ -326,14 +313,14 @@ uv pip install -e ./packages/sdk-python
 cd packages/sdk-node && npm run build
 
 # 2. In your app, install from the local path
-# If your app is inside tokentoll (e.g. apps/dashboard):
+# If your app is inside meterstack (e.g. apps/dashboard):
 npm install ../../packages/sdk-node
 
 # If your app is elsewhere, use an absolute or relative path:
-npm install /path/to/tokentoll/packages/sdk-node
+npm install /path/to/meterstack/packages/sdk-node
 
 # Or add to your package.json dependencies:
-# "@tokentoll/sdk-node": "file:../path/to/tokentoll/packages/sdk-node"
+# "@meterstack/sdk-node": "file:../path/to/meterstack/packages/sdk-node"
 ```
 
 <table>
@@ -343,15 +330,15 @@ npm install /path/to/tokentoll/packages/sdk-node
 ### 🐍 Python
 
 ```python
-from tokentoll import TokenToll
+from meterstack import MeterStack
 
-client = TokenToll(
-    api_key="tt_your_key",
+client = MeterStack(
+    api_key="ms_your_key",
     base_url="http://localhost:8000",
     tenant_id="your_tenant_id"
 )
 
-# 🐾 Emit usage — one line
+# Emit usage in one line
 client.emit("user_123", "token_count", 1500)
 
 # Check balance
@@ -372,15 +359,15 @@ if result["allowed"]:
 ### 💚 Node.js
 
 ```typescript
-import { TokenToll } from '@tokentoll/sdk-node';
+import { MeterStack } from '@meterstack/sdk-node';
 
-const client = new TokenToll({
-  apiKey: 'tt_your_key',
+const client = new MeterStack({
+  apiKey: 'ms_your_key',
   baseUrl: 'http://localhost:8000',
   tenantId: 'your_tenant_id',
 });
 
-// 🐾 Emit usage — one line
+// Emit usage in one line
 await client.emit('user_123', 'token_count', 1500);
 
 // Check balance
@@ -397,14 +384,14 @@ const { allowed, remaining } =
 </tr>
 </table>
 
-**Environment variables** (both SDKs): `TOKENTOLL_API_KEY` · `TOKENTOLL_BASE_URL` · `TOKENTOLL_TENANT_ID`
+**Environment variables** (both SDKs): `METERSTACK_API_KEY` · `METERSTACK_BASE_URL` · `METERSTACK_TENANT_ID`
 
 <br />
 
 ## 📖 API Reference
 
 > [!NOTE]
-> 🐾 **Interactive Swagger UI** is available at [`http://localhost:8000/docs`](http://localhost:8000/docs) when running locally.
+> **Interactive Swagger UI** is available at [`http://localhost:8000/docs`](http://localhost:8000/docs) when running locally.
 
 ### Core Endpoints
 
@@ -452,9 +439,9 @@ const { allowed, remaining } =
 ### Authentication
 
 ```
-Authorization: Bearer tt_...       ← Recommended
-X-API-Key: tt_...                  ← Alternative header
-?api_key=tt_...                    ← Query parameter
+Authorization: Bearer ms_...       ← Recommended
+X-API-Key: ms_...                  ← Alternative header
+?api_key=ms_...                    ← Query parameter
 ```
 
 <br />
@@ -534,7 +521,7 @@ curl -X POST http://localhost:8000/v1/config/reload \
 
 ## 🧪 Testing
 
-TokenToll includes integration tests covering **critical billing guarantees**:
+MeterStack includes integration tests covering **critical billing guarantees**:
 
 ```
 tests/
@@ -597,7 +584,7 @@ docker compose -f docker/docker-compose.yml up -d
 
 | Variable | Default | Description |
 |:---------|:--------|:------------|
-| `MONGODB_URI` | `mongodb://localhost:27017/tokentoll` | MongoDB connection |
+| `MONGODB_URI` | `mongodb://localhost:27017/meterstack` | MongoDB connection |
 | `MONGODB_SERVER_SELECTION_TIMEOUT_MS` | `5000` | MongoDB startup/connect timeout |
 | `REDIS_URL` | `redis://localhost:6379/0` | Redis connection |
 | `STRIPE_SECRET_KEY` | *(none)* | Stripe key — omit for manual invoicing |
@@ -612,9 +599,9 @@ docker compose -f docker/docker-compose.yml up -d
 ## 📂 Project Structure
 
 ```
-tokentoll/
+meterstack/
 │
-├── 🐾 apps/
+├── apps/
 │   ├── api/                          ← FastAPI REST API
 │   │   └── src/
 │   │       ├── main.py               ← App entry point & lifespan
@@ -662,13 +649,13 @@ tokentoll/
 
 ## 🤝 Contributing
 
-We welcome contributions! TokenToll is open source and community-driven.
+We welcome contributions! MeterStack is open source and community-driven.
 
 ### Dev Setup
 
 ```bash
 # 1. Fork & clone
-git clone https://github.com/your-username/tokentoll.git && cd tokentoll
+git clone https://github.com/your-username/meterstack.git && cd meterstack
 
 # 2. Start dependencies
 docker compose -f docker/docker-compose.yml up -d mongodb redis
@@ -711,7 +698,7 @@ cd packages/sdk-node && npm install && npm run build
 
 <br />
 
-<img src="https://img.shields.io/badge/🐾_TokenToll-Stop_building_billing._Start_shipping_products.-FF6B35?style=for-the-badge&labelColor=1a1a2e" alt="TokenToll" />
+<strong>MeterStack</strong>
 
 <br />
 <br />
@@ -720,7 +707,7 @@ cd packages/sdk-node && npm install && npm run build
 
 <br />
 
-Built with ❤️ for the AI developer community in Egypt 🇪🇬
+Built for teams shipping usage-based AI and SaaS products.
 
 <br />
 

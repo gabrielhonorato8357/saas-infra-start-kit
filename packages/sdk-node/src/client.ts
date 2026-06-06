@@ -1,9 +1,9 @@
 /**
- * TokenToll Node.js SDK — emit usage, get balance, check entitlements.
+ * MeterStack Node.js SDK — emit usage, get balance, check entitlements.
  * FR-025, FR-026, FR-027: 3-line emit, sensible defaults.
  */
 
-export interface TokenTollConfig {
+export interface MeterStackConfig {
   apiKey: string;
   baseUrl?: string;
   tenantId?: string;
@@ -23,21 +23,21 @@ export interface CheckEntitlementResponse {
   reason?: string;
 }
 
-export class TokenToll {
+export class MeterStack {
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly tenantId: string | undefined;
 
-  constructor(config: TokenTollConfig) {
+  constructor(config: MeterStackConfig) {
     this.apiKey = config.apiKey;
-    this.baseUrl = (config.baseUrl ?? process.env.TOKENTOLL_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
-    this.tenantId = config.tenantId ?? process.env.TOKENTOLL_TENANT_ID;
+    this.baseUrl = (config.baseUrl ?? process.env.METERSTACK_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
+    this.tenantId = config.tenantId ?? process.env.METERSTACK_TENANT_ID;
   }
 
   /**
    * Emit a usage event. Idempotent via generated event_id.
    * @example
-   * const client = new TokenToll({ apiKey: process.env.TOKENTOLL_API_KEY });
+   * const client = new MeterStack({ apiKey: process.env.METERSTACK_API_KEY });
    * await client.emit('cust_xxx', 'token_count', 1500);
    */
   async emit(
@@ -66,7 +66,7 @@ export class TokenToll {
     });
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-      throw new Error(err?.error?.message ?? `TokenToll API error: ${res.status}`);
+      throw new Error(err?.error?.message ?? `MeterStack API error: ${res.status}`);
     }
     const data = (await res.json()) as { accepted: number; rejected: number };
     return { accepted: data.accepted, rejected: data.rejected };
@@ -86,7 +86,7 @@ export class TokenToll {
     });
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-      throw new Error(err?.error?.message ?? `TokenToll API error: ${res.status}`);
+      throw new Error(err?.error?.message ?? `MeterStack API error: ${res.status}`);
     }
     return res.json() as Promise<BalanceResponse>;
   }
@@ -116,7 +116,7 @@ export class TokenToll {
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-      throw new Error(err?.error?.message ?? `TokenToll API error: ${res.status}`);
+      throw new Error(err?.error?.message ?? `MeterStack API error: ${res.status}`);
     }
     return res.json() as Promise<CheckEntitlementResponse>;
   }

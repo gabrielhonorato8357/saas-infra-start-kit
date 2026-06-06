@@ -1,17 +1,17 @@
 /**
  * Integration test: Node SDK against running API (T058).
- * Requires: Docker stack up, TOKENTOLL_API_KEY, TOKENTOLL_TENANT_ID, valid customer_id.
+ * Requires: Docker stack up, METERSTACK_API_KEY, METERSTACK_TENANT_ID, valid customer_id.
  * Run: npm test -- --testPathPattern=integration
  */
-import { TokenToll } from "../../src";
+import { MeterStack } from "../../src";
 
-const baseUrl = process.env.TOKENTOLL_BASE_URL || "http://localhost:8000";
-const apiKey = process.env.TOKENTOLL_API_KEY;
-const tenantId = process.env.TOKENTOLL_TENANT_ID;
-const customerId = process.env.TOKENTOLL_CUSTOMER_ID || "cust_test";
+const baseUrl = process.env.METERSTACK_BASE_URL || "http://localhost:8000";
+const apiKey = process.env.METERSTACK_API_KEY;
+const tenantId = process.env.METERSTACK_TENANT_ID;
+const customerId = process.env.METERSTACK_CUSTOMER_ID || "cust_test";
 
-describe("TokenToll Node SDK integration", () => {
-  const client = new TokenToll({
+describe("MeterStack Node SDK integration", () => {
+  const client = new MeterStack({
     apiKey: apiKey || "test-key",
     baseUrl,
     tenantId: tenantId || undefined,
@@ -19,7 +19,7 @@ describe("TokenToll Node SDK integration", () => {
 
   it("emit sends usage event", async () => {
     if (!apiKey) {
-      console.warn("TOKENTOLL_API_KEY not set, skipping emit test");
+      console.warn("METERSTACK_API_KEY not set, skipping emit test");
       return;
     }
     const result = await client.emit(customerId, "token_count", 100);
@@ -31,7 +31,7 @@ describe("TokenToll Node SDK integration", () => {
 
   it("getBalance returns balance when tenant and customer exist", async () => {
     if (!apiKey || !tenantId) {
-      console.warn("TOKENTOLL_API_KEY and TOKENTOLL_TENANT_ID required, skipping");
+      console.warn("METERSTACK_API_KEY and METERSTACK_TENANT_ID required, skipping");
       return;
     }
     const balance = await client.getBalance(customerId);
@@ -42,7 +42,7 @@ describe("TokenToll Node SDK integration", () => {
 
   it("checkEntitlement returns allowed/remaining", async () => {
     if (!apiKey || !tenantId) {
-      console.warn("TOKENTOLL_API_KEY and TOKENTOLL_TENANT_ID required, skipping");
+      console.warn("METERSTACK_API_KEY and METERSTACK_TENANT_ID required, skipping");
       return;
     }
     const result = await client.checkEntitlement(customerId, "token_count", 1000);

@@ -1,4 +1,4 @@
-"""TokenToll workers entry point."""
+"""MeterStack workers entry point."""
 
 import asyncio
 import os

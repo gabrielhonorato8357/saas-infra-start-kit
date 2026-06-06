@@ -1,7 +1,7 @@
 {
-  "name": "tokentoll-playground",
+  "name": "meterstack-playground",
   "version": "1.0.0",
-  "description": "TokenToll interactive playground — test every billing feature",
+  "description": "MeterStack interactive playground — test every billing feature",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -7,8 +7,8 @@ import {
   type ReactNode,
 } from "react";
 
-const API_KEY_STORAGE = "tokentoll_api_key";
-const BASE_URL_STORAGE = "tokentoll_base_url";
+const API_KEY_STORAGE = "meterstack_api_key";
+const BASE_URL_STORAGE = "meterstack_base_url";
 
 type AuthContextValue = {
   apiKey: string | null;

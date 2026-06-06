@@ -1,1 +1,1 @@
-export { TokenToll, type TokenTollConfig, type BalanceResponse, type CheckEntitlementResponse } from "./client";
+export { MeterStack, type MeterStackConfig, type BalanceResponse, type CheckEntitlementResponse } from "./client";

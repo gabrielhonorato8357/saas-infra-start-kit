@@ -1,4 +1,4 @@
-"""TokenToll API entry point."""
+"""MeterStack API entry point."""
 
 import os
 from contextlib import asynccontextmanager
@@ -55,9 +55,9 @@ async def _dependency_status(app: FastAPI) -> dict[str, bool]:
 async def lifespan(app: FastAPI):
     """Initialize MongoDB and Redis queue on startup."""
     global _db
-    uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/tokentoll")
+    uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/meterstack")
     parsed = urlparse(uri)
-    db_name = (parsed.path or "/tokentoll").strip("/") or "tokentoll"
+    db_name = (parsed.path or "/meterstack").strip("/") or "meterstack"
     _db = MongoDBAdapter(uri=uri, db_name=db_name)
     await _db.init()
 
@@ -72,7 +72,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="TokenToll API",
+    title="MeterStack API",
     description="Usage-based billing engine for LLM and SaaS products",
     version="0.1.0",
     lifespan=lifespan,

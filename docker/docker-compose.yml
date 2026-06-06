@@ -28,7 +28,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/meterstack}
       MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       CONFIG_PATH: ${CONFIG_PATH:-/app/config}
@@ -55,7 +55,7 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.workers
     environment:
-      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/meterstack}
       MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       CONFIG_PATH: ${CONFIG_PATH:-/app/config}
@@ -80,7 +80,7 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.workers
     environment:
-      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/meterstack}
       MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       CONFIG_PATH: ${CONFIG_PATH:-/app/config}
@@ -116,7 +116,7 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.workers
     environment:
-      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/tokentoll}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/meterstack}
       MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       CONFIG_PATH: ${CONFIG_PATH:-/app/config}

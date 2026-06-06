@@ -4,7 +4,11 @@ import asyncio
 import os
 
 if __name__ == "__main__":
-    if os.getenv("WEBHOOK_WORKER") == "1":
+    if os.getenv("BACKGROUND_WORKER") == "1":
+        from workers.background_worker import run_background_worker
+
+        asyncio.run(run_background_worker())
+    elif os.getenv("WEBHOOK_WORKER") == "1":
         from workers.webhook_worker import run_webhook_worker
 
         asyncio.run(run_webhook_worker())

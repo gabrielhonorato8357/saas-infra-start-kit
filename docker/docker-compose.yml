@@ -103,6 +103,29 @@ services:
       retries: 3
       start_period: 10s
 
+  background-worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.workers
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/meterstack}
+      MONGODB_SERVER_SELECTION_TIMEOUT_MS: ${MONGODB_SERVER_SELECTION_TIMEOUT_MS:-5000}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      CONFIG_PATH: ${CONFIG_PATH:-/app/config}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BACKGROUND_WORKER: "1"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,redis; redis.from_url(os.getenv('REDIS_URL','redis://redis:6379/0')).ping()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
   dashboard:
     build:
       context: ..

@@ -401,6 +401,10 @@ const { allowed, remaining } =
 | 👤 | `POST` | `/v1/auth/login` | Public | Exchange email/password for JWT |
 | 👤 | `GET` | `/v1/auth/me` | User JWT | Get current user |
 | 📤 | `POST` | `/v1/events` | Tenant | Ingest usage events (single or batch) |
+| ⚙️ | `GET` | `/live` | Public | Liveness probe |
+| ⚙️ | `GET` | `/ready` | Public | Dependency readiness probe |
+| ⚙️ | `GET` | `/metrics` | Public | Prometheus-style process metrics |
+| ⚙️ | `POST` | `/v1/jobs/example` | Any auth | Enqueue an example background job |
 | 🏢 | `POST` | `/v1/organizations` | User JWT / Operator | Create an organization and tenant workspace |
 | 🏢 | `GET` | `/v1/organizations` | User JWT / API key | List visible organizations |
 | 🏢 | `GET` | `/v1/organizations/{id}` | User JWT / API key | Get organization detail |
@@ -526,6 +530,28 @@ curl -X POST http://localhost:8000/v1/config/reload \
 
 <br />
 
+## Operations
+
+Every API response includes an `X-Request-ID` header. Send your own `X-Request-ID` to correlate client logs with API JSON logs, or let the API generate one.
+
+```bash
+curl -i http://localhost:8000/live -H "X-Request-ID: req_local_123"
+curl http://localhost:8000/metrics
+```
+
+Queue a sample background job with any valid user JWT, tenant API key, or operator key:
+
+```bash
+curl -X POST http://localhost:8000/v1/jobs/example \
+  -H "Authorization: Bearer $METERSTACK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "warm up operational pipeline"}'
+```
+
+The `background-worker` service consumes jobs from the `meterstack:background_jobs` Redis stream.
+
+<br />
+
 ## 🧪 Testing
 
 MeterStack includes integration tests covering **critical billing guarantees**:
@@ -581,6 +607,7 @@ docker compose -f docker/docker-compose.yml up -d
 |:--------|:----:|:------------|
 | 🌐 `api` | `8000` | FastAPI REST API |
 | ⚡ `workers` | — | Ingestion event processor |
+| ⚙️ `background-worker` | — | Generic Redis Streams background jobs |
 | 💵 `invoice-worker` | — | Monthly invoice generator |
 | 📨 `webhook-worker` | — | Webhook delivery with retries |
 | 🖥️ `dashboard` | `5174` | React operator & customer UI |
@@ -627,6 +654,7 @@ meterstack/
 │   │   └── src/workers/
 │   │       ├── ingestion_worker.py   ← Usage event processing
 │   │       ├── invoice_worker.py     ← Monthly billing
+│   │       ├── background_worker.py  ← Generic background jobs
 │   │       └── webhook_worker.py     ← Webhook delivery
 │   │
 │   └── dashboard/                    ← React + Vite + TypeScript

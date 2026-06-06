@@ -3,6 +3,29 @@
 from models.audit_log import AuditLog
 
 
+async def log_audit_event(
+    *,
+    tenant_id: str,
+    operation: str,
+    entity_type: str,
+    entity_id: str | None = None,
+    reason: str | None = None,
+    payload: dict | None = None,
+) -> None:
+    """Log an audit event without allowing audit failures to block the caller."""
+    try:
+        await AuditLog(
+            tenant_id=tenant_id,
+            operation=operation,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            reason=reason,
+            payload=payload or {},
+        ).insert()
+    except Exception:
+        pass
+
+
 async def log_ingestion_accepted(
     tenant_id: str,
     event_id: str,

@@ -6,12 +6,13 @@ from urllib.parse import urlparse
 
 import redis.asyncio as redis
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from adapters.mongodb import MongoDBAdapter
 from adapters.redis_queue import RedisQueueAdapter
 from api.errors import http_exception_handler
 from api.middleware.rate_limit import RateLimitMiddleware
+from api.middleware.request_id import RequestIDMiddleware
 from api.routes import (
     analytics,
     api_keys,
@@ -24,6 +25,7 @@ from api.routes import (
     entitlements,
     events,
     invoices,
+    jobs,
     organizations,
     plans,
     providers,
@@ -79,9 +81,15 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+app.state.metrics = {
+    "requests_total": 0,
+    "responses_total": {},
+    "errors_total": 0,
+}
 
 rate_limit_rpm = int(os.getenv("RATE_LIMIT_REQUESTS_PER_MINUTE", "1000"))
 app.add_middleware(RateLimitMiddleware, requests_per_minute=rate_limit_rpm)
+app.add_middleware(RequestIDMiddleware)
 app.add_exception_handler(HTTPException, http_exception_handler)
 
 app.include_router(analytics.router, prefix="/v1")
@@ -101,6 +109,7 @@ app.include_router(entitlements.router, prefix="/v1")
 app.include_router(events.router, prefix="/v1")
 app.include_router(invoices.router, prefix="/v1")
 app.include_router(webhooks.router, prefix="/v1")
+app.include_router(jobs.router, prefix="/v1")
 
 
 @app.get("/health")
@@ -124,3 +133,28 @@ async def ready():
     status = "ok" if all(checks.values()) else "degraded"
     response_code = 200 if status == "ok" else 503
     return JSONResponse(status_code=response_code, content={"status": status, "checks": checks})
+
+
+@app.get("/metrics", response_class=PlainTextResponse)
+async def metrics():
+    """Prometheus-style process metrics endpoint."""
+    checks = await _dependency_status(app)
+    stored_metrics = getattr(app.state, "metrics", {})
+    responses_total = stored_metrics.get("responses_total", {})
+    lines = [
+        "# HELP meterstack_http_requests_total Total HTTP requests seen by this process.",
+        "# TYPE meterstack_http_requests_total counter",
+        f"meterstack_http_requests_total {stored_metrics.get('requests_total', 0)}",
+        "# HELP meterstack_http_request_errors_total Total unhandled HTTP request errors.",
+        "# TYPE meterstack_http_request_errors_total counter",
+        f"meterstack_http_request_errors_total {stored_metrics.get('errors_total', 0)}",
+        "# HELP meterstack_dependency_up Dependency health status.",
+        "# TYPE meterstack_dependency_up gauge",
+        f"meterstack_dependency_up{{dependency=\"database\"}} {int(checks['database'])}",
+        f"meterstack_dependency_up{{dependency=\"redis\"}} {int(checks['redis'])}",
+        "# HELP meterstack_http_responses_total HTTP responses by status code.",
+        "# TYPE meterstack_http_responses_total counter",
+    ]
+    for status_code, count in sorted(responses_total.items()):
+        lines.append(f"meterstack_http_responses_total{{status_code=\"{status_code}\"}} {count}")
+    return "\n".join(lines) + "\n"

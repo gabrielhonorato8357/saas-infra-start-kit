@@ -71,7 +71,7 @@ async def _deliver_webhook(
                     content=body,
                     headers={
                         "Content-Type": "application/json",
-                        "X-Tokentoll-Signature": signature,
+                        "X-MeterStack-Signature": signature,
                     },
                 )
             if 200 <= r.status_code < 300:

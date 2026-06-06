@@ -397,10 +397,13 @@ const { allowed, remaining } =
 
 | | Method | Path | Auth | Description |
 |:---:|:------:|:-----|:----:|:------------|
+| 👤 | `POST` | `/v1/auth/register` | Public | Register a user account |
+| 👤 | `POST` | `/v1/auth/login` | Public | Exchange email/password for JWT |
+| 👤 | `GET` | `/v1/auth/me` | User JWT | Get current user |
 | 📤 | `POST` | `/v1/events` | Tenant | Ingest usage events (single or batch) |
-| 🏢 | `POST` | `/v1/organizations` | Operator | Create an organization and tenant workspace |
-| 🏢 | `GET` | `/v1/organizations` | Any | List visible organizations |
-| 🏢 | `GET` | `/v1/organizations/{id}` | Any | Get organization detail |
+| 🏢 | `POST` | `/v1/organizations` | User JWT / Operator | Create an organization and tenant workspace |
+| 🏢 | `GET` | `/v1/organizations` | User JWT / API key | List visible organizations |
+| 🏢 | `GET` | `/v1/organizations/{id}` | User JWT / API key | Get organization detail |
 | 🏢 | `POST` | `/v1/tenants` | Operator | Create a tenant |
 | 🏢 | `GET` | `/v1/tenants` | Any | List tenants |
 | 🏢 | `PATCH` | `/v1/tenants/{id}` | Any | Update tenant |
@@ -442,9 +445,10 @@ const { allowed, remaining } =
 ### Authentication
 
 ```
-Authorization: Bearer ms_...       ← Recommended
-X-API-Key: ms_...                  ← Alternative header
-?api_key=ms_...                    ← Query parameter
+Authorization: Bearer <jwt>        ← User/dashboard auth
+Authorization: Bearer ms_...       ← Tenant API key auth
+X-API-Key: ms_...                  ← Tenant API key alternative
+?api_key=ms_...                    ← Tenant API key query parameter
 ```
 
 <br />
@@ -592,6 +596,8 @@ docker compose -f docker/docker-compose.yml up -d
 | `REDIS_URL` | `redis://localhost:6379/0` | Redis connection |
 | `STRIPE_SECRET_KEY` | *(none)* | Stripe key — omit for manual invoicing |
 | `OPERATOR_API_KEY` | *(none)* | Super-admin key — omit for open bootstrap |
+| `JWT_SECRET_KEY` | `dev-secret-change-me` | JWT signing secret |
+| `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` | `60` | User JWT lifetime |
 | `RATE_LIMIT_REQUESTS_PER_MINUTE` | `1000` | Per-tenant rate limit |
 | `LOG_LEVEL` | `INFO` | Logging verbosity |
 | `CONFIG_PATH` | *(auto)* | Path to `config/` directory |

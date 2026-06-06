@@ -15,6 +15,7 @@ from api.middleware.rate_limit import RateLimitMiddleware
 from api.routes import (
     analytics,
     api_keys,
+    auth,
     balance,
     budgets,
     config_plans,
@@ -84,6 +85,7 @@ app.add_middleware(RateLimitMiddleware, requests_per_minute=rate_limit_rpm)
 app.add_exception_handler(HTTPException, http_exception_handler)
 
 app.include_router(analytics.router, prefix="/v1")
+app.include_router(auth.router, prefix="/v1")
 app.include_router(organizations.router, prefix="/v1")
 app.include_router(tenants.router, prefix="/v1")
 app.include_router(config_plans.router, prefix="/v1")

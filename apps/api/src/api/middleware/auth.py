@@ -7,7 +7,9 @@ from fastapi import Depends, Header
 from fastapi.security import APIKeyHeader, APIKeyQuery
 
 from api.errors import APIError
+from models.user import User
 from services.api_key_service import hash_key, lookup_by_hash
+from services.auth_service import decode_access_token
 
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 api_key_query = APIKeyQuery(name="api_key", auto_error=False)
@@ -73,3 +75,47 @@ async def get_optional_tenant_context(
     if api_key is None:
         return None
     return await _resolve_tenant_context(api_key)
+
+
+def _is_jwt(token: str) -> bool:
+    """Return true when token has a JWT-shaped compact serialization."""
+    return token.count(".") == 2
+
+
+async def _resolve_user_context(token: str) -> dict:
+    """Resolve JWT user context."""
+    payload = decode_access_token(token)
+    user_id = payload.get("sub")
+    if not isinstance(user_id, str):
+        raise APIError(status_code=401, code="unauthorized", message="Invalid token")
+    user = await User.find_one(User.id == user_id)
+    if not user or not user.is_active:
+        raise APIError(status_code=401, code="unauthorized", message="Invalid token")
+    return {
+        "auth_type": "jwt",
+        "user_id": user.id,
+        "user": user,
+        "is_operator": False,
+        "tenant_id": None,
+    }
+
+
+async def get_optional_auth_context(
+    api_key: str | None = Depends(get_optional_api_key),
+) -> dict | None:
+    """Resolve optional auth from either JWT, operator key, or tenant API key."""
+    if api_key is None:
+        return None
+    if _is_jwt(api_key):
+        return await _resolve_user_context(api_key)
+    context = await _resolve_tenant_context(api_key)
+    return {"auth_type": "api_key", **context}
+
+
+async def get_auth_context(
+    context: dict | None = Depends(get_optional_auth_context),
+) -> dict:
+    """Resolve required auth from either JWT, operator key, or tenant API key."""
+    if context is None:
+        raise APIError(status_code=401, code="unauthorized")
+    return context
